@@ -19,8 +19,14 @@ const yesterday = () => { const d = new Date(); d.setDate(d.getDate() - 1); retu
 const save = () => S.save(data);
 
 /* ---------- Karten und Layout ---------- */
-let cw; let ch; let pad; let gap; let tabY; const topY = 10;
+let cw; let ch; let pad; let gap; let tabY; const EDGE = 10;
+let rowY = EDGE;       // Reihe mit Ablage und Stapel: oben, im Einhandmodus unten
+let low = false;       // Einhandmodus wirksam?
+let left = false;      // für die linke Hand gespiegelt?
 const colX = (i) => pad + i * (cw + gap);
+const foundX = (i) => colX(left ? 3 + i : i);
+const stockX = () => colX(left ? 0 : 6);
+const wasteX = (three) => colX(left ? 1 : three ? 4 : 5);
 const cards = []; const slots = { f: [], t: [] };
 
 function faceHtml(id, face) {
@@ -58,27 +64,45 @@ function layout() {
   // Querformat/kleine Höhe: Karten so weit verkleinern, dass das Spielfeld passt
   cw = Math.min((W - 2 * pad - 6 * gap) / 7, H / 5.4);
   pad = (W - 7 * cw - 6 * gap) / 2; ch = cw * 1.5;
-  tabY = topY + ch + Math.max(12, cw * 0.28);
+  const { hand } = data.settings;
+  low = hand !== 'off' && H > 6 * cw; left = low && hand === 'left';
+  document.body.classList.toggle('low', low); document.body.classList.toggle('left', left);
+  rowY = low ? H - ch - 8 : EDGE;
+  $('#app').style.setProperty('--lift', low ? `${ch + 14}px` : '0px');
+  placeTableau(g?.st);
   board.style.setProperty('--cw', `${cw}px`); board.style.setProperty('--ch', `${ch}px`);
   const put = (e, x, y) => { e.style.transform = `translate(${x}px,${y}px)`; };
-  slots.f.forEach((e, i) => put(e, colX(i), topY)); slots.t.forEach((e, i) => put(e, colX(i), tabY));
-  put(slots.s, colX(6), topY); slots.count.style.transform = `translate(${colX(6)}px,${topY}px)`;
+  slots.f.forEach((e, i) => put(e, foundX(i), rowY)); slots.t.forEach((e, i) => put(e, colX(i), tabY));
+  put(slots.s, stockX(), rowY); put(slots.count, stockX(), rowY);
   if (g) render(true);
 }
+const STEP_UP = 0.56; const STEP_DOWN = 0.2; // sichtbarer Streifen verdeckter Kartenreihen, in Kartenbreiten
+const colNeed = (col) => { const up = col.filter((c) => c & 64).length; return ((col.length - up) * STEP_DOWN + Math.max(0, up - 1) * STEP_UP) * cw; };
+/** Oberkante der Spalten. Im Einhandmodus so tief wie möglich, bei langen Spalten rückt alles nach oben. */
+function placeTableau(st) {
+  const space = Math.max(12, cw * 0.28);
+  if (!low) { tabY = EDGE + ch + space; return; }
+  const start = (6 * STEP_DOWN + 4 * STEP_UP) * cw; // Platz, den ein frisches Spiel ohne Verschieben braucht
+  const longest = st ? Math.max(...st.t.map(colNeed)) : 0;
+  // In Dreierschritten rücken, damit nicht jeder Zug das ganze Feld unter dem Daumen verschiebt
+  const step = 3 * STEP_UP * cw;
+  tabY = Math.max(EDGE, rowY - space - ch - start - Math.ceil(Math.max(0, longest - start - 0.5) / step) * step);
+}
 function positions(st) {
+  placeTableau(st);
   const P = [];
-  st.f.forEach((p, i) => p.forEach((id, j) => { P[id] = { x: colX(i), y: topY, z: j + 1, up: true, under: j < p.length - 1 }; }));
-  st.s.forEach((id, j) => { P[id] = { x: colX(6), y: topY, z: j + 1, up: false, under: j < st.s.length - 1 }; });
+  st.f.forEach((p, i) => p.forEach((id, j) => { P[id] = { x: foundX(i), y: rowY, z: j + 1, up: true, under: j < p.length - 1 }; }));
+  st.s.forEach((id, j) => { P[id] = { x: stockX(), y: rowY, z: j + 1, up: false, under: j < st.s.length - 1 }; });
   const n = st.w.length; const three = st.draw === 3;
   st.w.forEach((id, j) => {
     const fan = three ? (n > 3 ? Math.max(0, j - (n - 3)) : j) : 0;
-    P[id] = { x: colX(three ? 4 : 5) + fan * (cw + gap) * 0.48, y: topY, z: j + 1, up: true, under: three ? j < n - 3 : j < n - 1 };
+    P[id] = { x: wasteX(three) + fan * (cw + gap) * 0.48, y: rowY, z: j + 1, up: true, under: three ? j < n - 3 : j < n - 1 };
   });
-  const room = board.clientHeight - tabY - ch - 10;
+  const room = (low ? rowY : board.clientHeight) - tabY - ch - 10;
   st.t.forEach((col, i) => {
     const up = col.filter((c) => c & 64).length; const down = col.length - up;
-    let du = cw * 0.56; let dd = cw * 0.2;
-    const need = down * dd + Math.max(0, up - 1) * du;
+    let du = cw * STEP_UP; let dd = cw * STEP_DOWN;
+    const need = colNeed(col);
     if (need > room) { dd = Math.max(cw * 0.08, dd * (room / need)); if (up > 1) du = Math.max(cw * 0.13, (room - down * dd) / (up - 1)); }
     let y = tabY;
     col.forEach((c, j) => { P[c & 63] = { x: colX(i), y, z: j + 1, up: (c & 64) !== 0 }; y += c & 64 ? du : dd; });
@@ -99,6 +123,7 @@ function render(instant = false) {
     clearTimeout(e.zt);
     if (moved && !instant) { e.style.zIndex = 100 + p.z; e.zt = setTimeout(() => { e.style.zIndex = p.z; }, 220); } else e.style.zIndex = p.z;
   });
+  slots.t.forEach((e, i) => { e.style.transform = `translate(${colX(i)}px,${tabY}px)`; });
   if (instant) { void board.offsetWidth; board.classList.remove('instant'); }
   hud();
 }
@@ -131,7 +156,7 @@ async function newGame({ order, daily = null } = {}) {
   store();
   // Austeilen: erst alles auf den Stapel, dann nacheinander auf die Spalten
   board.classList.add('instant');
-  cards.forEach((e, id) => { e.classList.remove('up', 'gone', 'drag'); clearTimeout(e.zt); e.style.transform = `translate(${colX(6)}px,${topY}px)`; });
+  cards.forEach((e, id) => { e.classList.remove('up', 'gone', 'drag'); clearTimeout(e.zt); e.style.transform = `translate(${stockX()}px,${rowY}px)`; });
   void board.offsetWidth; board.classList.remove('instant');
   let k = 0;
   for (let r = 0; r < 7; r++) for (let c = r; c < 7; c++) cards[st.t[c][r] & 63].style.transitionDelay = `${k++ * 18}ms`;
@@ -221,7 +246,7 @@ function dropMove(d, dx, dy) {
   const overlap = (tx, ty, th) => Math.max(0, cw - Math.abs(x - tx)) * Math.max(0, Math.min(y + ch, ty + th) - Math.max(y, ty));
   let bestMv = null; let area = cw * ch * 0.1;
   const test = (mv, a) => { if (a > area) { area = a; bestMv = mv; } };
-  if (n === 1 && loc.pile !== 'f') for (let i = 0; i < 4; i++) if (L.canFound(lead, st.f[i])) test(loc.pile === 'w' ? { k: 'wf', to: i } : { k: 'tf', from: loc.i, to: i }, overlap(colX(i), topY, ch));
+  if (n === 1 && loc.pile !== 'f') for (let i = 0; i < 4; i++) if (L.canFound(lead, st.f[i])) test(loc.pile === 'w' ? { k: 'wf', to: i } : { k: 'tf', from: loc.i, to: i }, overlap(foundX(i), rowY, ch));
   for (let t = 0; t < 7; t++) {
     if ((loc.pile === 't' && loc.i === t) || !L.canTable(lead, st.t[t])) continue;
     const col = st.t[t]; const ty = col.length ? P[col[col.length - 1] & 63].y : tabY;
@@ -260,7 +285,7 @@ function hint() {
   } else {
     const ids = mv.k[0] === 'w' ? [st.w[st.w.length - 1]] : st.t[mv.from].slice(-(mv.n || 1)).map((c) => c & 63);
     ids.forEach((id) => glow(cards[id]));
-    if (mv.k[1] === 'f') { const p = st.f[mv.to]; glow(p.length ? cards[p[p.length - 1]] : slots.f[mv.to]); toast(`${L.cardName(ids[0])} nach oben ablegen.`); } else {
+    if (mv.k[1] === 'f') { const p = st.f[mv.to]; glow(p.length ? cards[p[p.length - 1]] : slots.f[mv.to]); toast(`${L.cardName(ids[0])} auf die Ablage legen.`); } else {
       const id = topOf(mv.to); glow(id < 0 ? slots.t[mv.to] : cards[id]);
       toast(id < 0 ? `${L.cardName(ids[0])} in die leere Spalte legen.` : `${L.cardName(ids[0])} auf ${L.cardName(id)} legen.`);
     }
@@ -311,7 +336,7 @@ function win() {
     if (kind !== 'cascade') cards.forEach((e) => e.classList.add('gone'));
     stopFx = playWin(fx, kind, {
       face: data.sel.face, cw, ch, piles: st.f.map((p) => L.suit(p[0])),
-      spots: st.f.map((_, i) => ({ x: br.left + colX(i), y: br.top + topY })), onLaunch: (id) => cards[id].classList.add('gone'),
+      spots: st.f.map((_, i) => ({ x: br.left + foundX(i), y: br.top + rowY })), onLaunch: (id) => cards[id].classList.add('gone'),
     });
     winTimer = setTimeout(show, kind === 'cascade' ? 5200 : 2600);
     fx.onclick = () => { clearTimeout(winTimer); show(); };
@@ -366,6 +391,7 @@ function menu(t = tab, keep = false) {
   const views = {
     set: () => `<h3>Karten ziehen</h3>${seg('draw', [[1, '1 Karte'], [3, '3 Karten']])}
       <h3>Nur lösbare Spiele</h3>${seg('solvable', [[true, 'An'], [false, 'Aus']])}<p class="note">Beides gilt ab dem nächsten Spiel.</p>
+      <h3>Einhandmodus</h3>${seg('hand', [['off', 'Aus'], ['left', 'Links'], ['right', 'Rechts']])}<p class="note">Holt Stapel, Ablage und Karten nach unten in Reichweite des Daumens.</p>
       <h3>Siegesanimation</h3>${seg('anim', [['random', 'Zufall'], ['cascade', 'Karten'], ['fireworks', 'Feuerwerk'], ['confetti', 'Konfetti']], 'two')}
       ${standalone() ? '' : `<h3>Als App</h3>${installEvt ? '<button class="btn main" data-do="install">Auf dem Handy installieren</button>' : `<p class="note">${installText()}</p>`}`}
       <h3>Sicherung</h3><p class="note">Punkte, Münzen und Freigespieltes liegen nur auf diesem Gerät. Mit einer Sicherung ziehst du auf ein neues Handy um.</p>
@@ -413,7 +439,7 @@ $('#file').addEventListener('change', async (e) => {
   if (!f) return;
   try {
     const d = S.importText(await f.text());
-    dialog(`<h2>Sicherung laden?</h2><p>Darin: ${d.stats.wins} Siege und ${d.coins} Münzen.</p><p class="note">Der jetzige Stand auf diesem Gerät (${data.stats.wins} Siege, ${data.coins} Münzen) wird ersetzt.</p>`, [['Ersetzen', () => { Object.assign(data, d); save(); applyTheme(); hud(); menu(tab); }, true], ['Abbrechen']]);
+    dialog(`<h2>Sicherung laden?</h2><p>Darin: ${d.stats.wins} Siege und ${d.coins} Münzen.</p><p class="note">Der jetzige Stand auf diesem Gerät (${data.stats.wins} Siege, ${data.coins} Münzen) wird ersetzt.</p>`, [['Ersetzen', () => { Object.assign(data, d); save(); applyTheme(); layout(); menu(tab); }, true], ['Abbrechen']]);
   } catch { dialog('<h2>Das hat nicht geklappt</h2><p>Diese Datei ist keine Solitaire-Sicherung.</p>', [['Okay', null, true]]); }
 });
 sheet.addEventListener('click', async (e) => {
@@ -421,7 +447,7 @@ sheet.addEventListener('click', async (e) => {
   const b = e.target.closest('button'); if (!b) return;
   const d = b.dataset;
   if (d.tab) menu(d.tab);
-  else if (d.set) { data.settings[d.set] = d.set === 'draw' ? Number(d.v) : d.set === 'solvable' ? d.v === 'true' : d.v; save(); menu(tab, true); } else if (d.item) choose(d.kind, d.item);
+  else if (d.set) { data.settings[d.set] = d.set === 'draw' ? Number(d.v) : d.set === 'solvable' ? d.v === 'true' : d.v; save(); if (d.set === 'hand') layout(); menu(tab, true); } else if (d.item) choose(d.kind, d.item);
   else if (d.do === 'close') closeMenu();
   else if (d.do === 'export') exportData();
   else if (d.do === 'import') $('#file').click();

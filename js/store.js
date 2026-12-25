@@ -21,6 +21,7 @@ export function normalize(raw) {
   d.settings.draw = r.settings?.draw === 3 ? 3 : 1;
   d.settings.solvable = r.settings?.solvable !== false;
   d.settings.anim = ['cascade', 'fireworks', 'confetti'].includes(r.settings?.anim) ? r.settings.anim : 'random';
+  d.settings.hand = ['right', 'left'].includes(r.settings?.hand) ? r.settings.hand : 'off';
   const s = r.stats || {};
   d.stats = { played: num(s.played), wins: num(s.wins), streak: num(s.streak), bestStreak: num(s.bestStreak), mode: {}, top: [] };
   for (const m of MODES) d.stats.mode[m] = { wins: num(s.mode?.[m]?.wins), score: best(s.mode?.[m]?.score), time: best(s.mode?.[m]?.time), moves: best(s.mode?.[m]?.moves) };

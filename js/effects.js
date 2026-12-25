@@ -32,7 +32,7 @@ function cascade(ctx, W, H, o) {
       const { id, i } = queue[next++]; const p = o.spots[i];
       o.onLaunch(id);
       const dir = Math.random() < 0.35 ? -1 : 1;
-      live.push({ img: cardImage(id, o.cw, o.ch, o.dpr, face), x: p.x, y: p.y, vx: dir * R(1.6, 4.6), vy: R(-5, 1) });
+      live.push({ img: cardImage(id, o.cw, o.ch, o.dpr, face), x: p.x, y: p.y, vx: dir * R(1.6, 4.6), vy: p.y > H / 2 ? R(-23, -14) : R(-5, 1) });
     }
     for (let k = live.length - 1; k >= 0; k--) {
       const c = live[k];
