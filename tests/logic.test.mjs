@@ -77,3 +77,8 @@ const full = normalize({ coins: 77, owned: { back: ['rose'] }, sel: { back: 'ros
 assert.deepEqual(importText(exportText(full)), full);
 assert.throws(() => importText('{"a":1}'));
 console.log('Offline-Liste und Sicherung in Ordnung');
+
+// Ohne neue Kennung bekämen installierte Apps die Änderung nie
+const { versions } = await import('./version.mjs');
+const v = versions();
+assert.equal(v.current, v.expected, 'Dateien geändert: bitte `npm run stamp` ausführen');
