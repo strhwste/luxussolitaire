@@ -73,6 +73,8 @@ const { normalize, exportText, importText } = await import('../js/store.js');
 for (const bad of [null, 5, [], { coins: '<b>', owned: { bg: 3 }, sel: { bg: 'x' }, stats: { top: [{ score: 9, day: '<i>' }], mode: 7 } }]) {
   const d = normalize(bad); assert.equal(d.coins, 0); assert.equal(d.sel.bg, 'green'); assert.equal(d.stats.top.length, 0);
 }
+assert.equal(normalize(null).settings.solvable, false); // Voreinstellung: aus
+assert.equal(normalize({ settings: { solvable: true } }).settings.solvable, true);
 const full = normalize({ coins: 77, owned: { back: ['rose'] }, sel: { back: 'rose' }, settings: { draw: 3, solvable: false, hand: 'left' } });
 assert.equal(full.settings.hand, 'left'); assert.equal(normalize({ settings: { hand: 'x' } }).settings.hand, 'off');
 assert.deepEqual(importText(exportText(full)), full);

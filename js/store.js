@@ -19,7 +19,7 @@ export function normalize(raw) {
     d.sel[kind] = d.owned[kind].includes(r.sel?.[kind]) ? r.sel[kind] : CATALOG[kind][0].id;
   }
   d.settings.draw = r.settings?.draw === 3 ? 3 : 1;
-  d.settings.solvable = r.settings?.solvable !== false;
+  d.settings.solvable = r.settings?.solvable === true;
   d.settings.anim = ['cascade', 'fireworks', 'confetti'].includes(r.settings?.anim) ? r.settings.anim : 'random';
   d.settings.hand = ['right', 'left'].includes(r.settings?.hand) ? r.settings.hand : 'off';
   const s = r.stats || {};
