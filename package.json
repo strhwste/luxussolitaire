@@ -1,1 +1,1 @@
-{ "name": "luxussolitaire", "private": true, "type": "module", "scripts": { "test": "node tests/logic.test.mjs" } }
+{ "name": "luxussolitaire", "private": true, "type": "module", "scripts": { "test": "node tests/logic.test.mjs", "stamp": "node tests/version.mjs" } }

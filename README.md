@@ -8,6 +8,7 @@ Kein Build-Schritt, keine Abhängigkeiten.
 
 ```sh
 python3 -m http.server 8000   # dann http://localhost:8000 öffnen
+npm run stamp                 # nach jeder Änderung: neue Version für installierte Apps
 npm test                      # Regeln, Löser, Sicherung, Offline-Dateiliste
 ```
 
@@ -20,10 +21,6 @@ npm test                      # Regeln, Löser, Sicherung, Offline-Dateiliste
 
 ## Veröffentlichen
 
-Jeder Push auf `main` veröffentlicht die Seite. Einmalig einrichten:
+GitHub Pages veröffentlicht jeden Stand von `main` (Settings → Pages → Deploy from a branch). Die Domain steht in `CNAME`, dazu gehört der DNS-Eintrag CNAME `solitaire` → `strhwste.github.io`.
 
-1. Settings → Pages → Source: **GitHub Actions**
-2. DNS: CNAME-Eintrag `solitaire` → `strhwste.github.io`
-3. Settings → Pages → Custom domain: `solitaire.hackspiel.studio`, danach **Enforce HTTPS** einschalten
-
-HTTPS ist nötig, sonst funktionieren Installation und Offline-Betrieb nicht.
+**Enforce HTTPS** muss eingeschaltet sein, sonst funktionieren Installation und Offline-Betrieb nicht.
