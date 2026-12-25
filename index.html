@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Luxussolitaire</title>
+<meta name="description" content="Klassisches Solitaire mit großen Karten. Ohne Werbung, auch offline.">
+<meta name="theme-color" content="#0d4218">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Solitaire">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-180.png">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="app">
+  <header id="hud">
+    <div>Punkte <b id="score">0</b></div>
+    <div id="time" aria-label="Zeit">0:00</div>
+    <div>Züge <b id="moves">0</b></div>
+  </header>
+  <main id="board" aria-label="Spielfeld"></main>
+  <button id="finish" hidden>Fertig spielen</button>
+  <div id="toast" role="status" aria-live="polite"></div>
+  <nav id="bar">
+    <button data-act="menu"><svg viewBox="0 0 48 48"><path fill="#c9d1cc" fill-rule="evenodd" d="m20.500 4-1.300 5.500a15 15 0 0 0-3.600 1.500L10.800 8 6 12.800 9 17.600a15 15 0 0 0-1.500 3.600L4 22v6l3.500.8A15 15 0 0 0 9 32.400L6 37.200 10.800 42l4.800-3a15 15 0 0 0 3.600 1.500L20.500 46h7l1.300-5.500a15 15 0 0 0 3.600-1.500l4.800 3 4.800-4.800-3-4.800a15 15 0 0 0 1.500-3.600L46 28v-6l-5.500-.8a15 15 0 0 0-1.500-3.600l3-4.800L37.200 8l-4.800 3a15 15 0 0 0-3.600-1.500L27.500 4ZM24 17a8 8 0 1 1 0 16 8 8 0 0 1 0-16Z"/></svg>Menü</button>
+    <button data-act="daily"><svg viewBox="0 0 48 48"><path fill="#ffc83d" d="M7 36 3 13l11 9L24 6l10 16 11-9-4 23Z"/><path fill="#e09a14" d="M7 38h34v5H7Z"/></svg>Täglich<i id="dailydot"></i></button>
+    <button data-act="new"><svg viewBox="0 0 48 48"><path fill="#5fd35f" d="M18 5h12v13h13v12H30v13H18V30H5V18h13Z"/></svg>Neu</button>
+    <button data-act="hint"><svg viewBox="0 0 48 48"><path fill="#ffe14d" d="M24 3a15 15 0 0 0-9 27c2 1.500 3 3 3 6h12c0-3 1-4.500 3-6A15 15 0 0 0 24 3Z"/><path fill="#c9d1cc" d="M18 38h12v3H18Zm2 5h8v3h-8Z"/></svg>Tipp</button>
+    <button data-act="undo" id="undo"><svg viewBox="0 0 48 48"><path fill="#ff9a4d" d="M20 8v9c14 0 23 7 24 24-5-9-12-12-24-12v9L4 23Z"/></svg>Zurück</button>
+  </nav>
+</div>
+<canvas id="fx" hidden></canvas>
+<div id="sheet" class="overlay" hidden></div>
+<div id="dialog" class="overlay" hidden></div>
+<input id="file" type="file" hidden>
+<noscript>Bitte JavaScript einschalten, um zu spielen.</noscript>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
