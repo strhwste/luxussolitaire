@@ -66,7 +66,7 @@ console.log('Alle Tests bestanden');
 const { readdirSync, readFileSync } = await import('node:fs');
 const root = new URL('..', import.meta.url);
 const sw = readFileSync(new URL('sw.js', root), 'utf8');
-for (const dir of ['js', 'css', 'icons']) for (const f of readdirSync(new URL(dir, root))) assert.ok(sw.includes(`'${dir}/${f}'`), `${dir}/${f} fehlt in sw.js`);
+for (const dir of ['js', 'css', 'icons', 'img']) for (const f of readdirSync(new URL(dir, root))) assert.ok(sw.includes(`'${dir}/${f}'`), `${dir}/${f} fehlt in sw.js`);
 
 // Sammlung: eindeutige IDs je Art
 const { CATALOG } = await import('../js/themes.js');

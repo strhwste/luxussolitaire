@@ -1,6 +1,6 @@
 import * as L from './logic.js';
 import * as S from './store.js';
-import { CATALOG, SECRETS, find, backCss, suitIcon } from './themes.js';
+import { CATALOG, SECRETS, find, backCss, grain, suitIcon } from './themes.js';
 import { LANDS } from './travel.js';
 import { playWin } from './effects.js';
 
@@ -54,8 +54,9 @@ function faceVars(el, face) {
 function applyTheme() {
   const face = find('face', data.sel.face);
   const bg = find('bg', data.sel.bg);
-  document.body.style.backgroundImage = bg.css; document.body.style.imageRendering = bg.pixelated ? 'pixelated' : '';
-  document.body.style.backgroundSize = data.sel.bg === 'luxury' ? 'cover, 80px 80px' : 'cover';
+  const plain = !bg.thumb && !bg.pixelated; const { style } = document.body; // Poster bringen ihr Korn selbst mit
+  style.backgroundImage = plain ? `${grain()}, ${bg.css}` : bg.css; style.imageRendering = bg.pixelated ? 'pixelated' : '';
+  style.backgroundSize = `${plain ? '128px 128px, ' : ''}cover${bg.id === 'luxury' ? ', 80px 80px' : ''}`;
   board.style.setProperty('--back', backCss(data.sel.back));
   faceVars(board, face);
   cards.forEach((e, id) => { e.firstChild.innerHTML = faceHtml(id, face); });
@@ -431,7 +432,7 @@ function menu(t = tab, keep = false) {
     <div class="tabs">${[['set', 'Optionen'], ['shop', 'Sammlung'], ['best', 'Rekorde']].map(([k, n]) => `<button data-tab="${k}" class="${k === tab ? 'on' : ''}">${n}</button>`).join('')}</div><div class="body">${views[tab]()}</div></div>`;
   sheet.querySelectorAll('.item').forEach((b) => {
     const { kind, item } = b.dataset; const prev = b.firstChild; const x = find(kind, item);
-    if (kind === 'face') { faceVars(prev, x); prev.innerHTML = `<div class="card up s1"><div class="face">${faceHtml(13 + 11, x)}</div></div>`; } else if (kind === 'back') { prev.style.backgroundImage = backCss(item); prev.style.backgroundSize = '100% 100%'; } else { prev.style.backgroundImage = x.css; if (item === 'luxury') prev.style.backgroundSize = 'cover, 28px 28px'; if (x.pixelated) prev.style.imageRendering = 'pixelated'; }
+    if (kind === 'face') { faceVars(prev, x); prev.innerHTML = `<div class="card up s1"><div class="face">${faceHtml(13 + 11, x)}</div></div>`; } else if (kind === 'back') { prev.style.backgroundImage = backCss(item); prev.style.backgroundSize = '100% 100%'; } else { prev.style.backgroundImage = x.thumb || x.css; if (item === 'luxury') prev.style.backgroundSize = 'cover, 28px 28px'; if (x.pixelated) prev.style.imageRendering = 'pixelated'; }
   });
   sheet.hidden = false; sheet.querySelector('.body').scrollTop = y;
 }

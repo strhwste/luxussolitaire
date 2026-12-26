@@ -48,6 +48,17 @@ const jester = '<path d="M50 40C40 14 20 12 10 34c-4 8-4 18-2 26 6-14 14-18 22-1
 const owl = '<path d="M22 26c-3-8-3-14-1-20 8 6 14 8 20 8h18c6 0 12-2 20-8 2 6 2 12-1 20 6 8 8 18 8 30 0 24-14 38-36 38S14 80 14 56c0-12 2-22 8-30Z" fill="#8a6239"/><path d="M50 46c14 0 22 12 22 26s-8 20-22 20-22-6-22-20 8-26 22-26Z" fill="#e2c391"/><path d="m38 66 4 5 4-5M54 66l4 5 4-5M46 76l4 5 4-5" stroke="#8a6239" stroke-width="3" fill="none"/><circle cx="35" cy="36" r="15" fill="#fff6d8"/><circle cx="65" cy="36" r="15" fill="#fff6d8"/><circle cx="36" cy="37" r="8" fill="#1d1d33"/><circle cx="64" cy="37" r="8" fill="#1d1d33"/><circle cx="39" cy="34" r="2.600" fill="#fff"/><circle cx="67" cy="34" r="2.600" fill="#fff"/><path d="m44 44 6 12 6-12Z" fill="#f0a02c"/>';
 
 /** Verwirbelte Farbschlieren, einmal in grober Auflösung gerechnet. Ein Standbild spart Akku. */
+let grainUrl = '';
+/** feines Papierkorn als Kachel über einfarbigen Hintergründen */
+export function grain() {
+  if (grainUrl) return grainUrl;
+  const c = document.createElement('canvas'); c.width = 256; c.height = 256;
+  const x = c.getContext('2d'); const img = x.createImageData(256, 256);
+  for (let i = 0; i < img.data.length; i += 4) { const v = Math.random() + Math.random() - 1; img.data.fill(v > 0 ? 255 : 0, i, i + 3); img.data[i + 3] = Math.abs(v) * 62; }
+  x.putImageData(img, 0, 0); grainUrl = `url("${c.toDataURL()}")`;
+  return grainUrl;
+}
+
 let swirlUrl = '';
 function swirl() {
   if (swirlUrl) return swirlUrl;
@@ -82,7 +93,7 @@ export const FACES = [
   { id: 'night', name: 'Mitternacht', price: 200, bg: '#17203a', line: '#d8b04a', ink: ['#f3ecd6', '#ff8a8a', '#ff8a8a', '#f3ecd6'], art: courts(plume, tiara, crown) },
 ];
 
-const back = (color, tile, tw, th, body, extra = '') => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 145" preserveAspectRatio="none"><defs><pattern id="p" width="${tw}" height="${th}" patternUnits="userSpaceOnUse">${tile}</pattern></defs><rect width="100" height="145" rx="9" fill="#fffdf6"/><rect x="5" y="5" width="90" height="135" rx="6" fill="${color}"/><rect x="5" y="5" width="90" height="135" rx="6" fill="url(#p)"/>${body}${extra}</svg>`;
+const back = (color, tile, tw, th, body, extra = '') => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 145" preserveAspectRatio="none"><defs><pattern id="p" width="${tw}" height="${th}" patternUnits="userSpaceOnUse">${tile}</pattern><radialGradient id="l" cx=".32" cy=".2" r="1"><stop stop-color="#fff" stop-opacity=".3"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".42"/></radialGradient></defs><rect width="100" height="145" rx="9" fill="#fffdf6"/><rect x="5" y="5" width="90" height="135" rx="6" fill="${color}"/><rect x="5" y="5" width="90" height="135" rx="6" fill="url(#p)"/><rect x="5" y="5" width="90" height="135" rx="6" fill="url(#l)"/>${body}${extra}</svg>`;
 const frame = (c) => `<rect x="10" y="10" width="80" height="125" rx="4" fill="none" stroke="${c}" stroke-width="2"/>`;
 const at = (x, y, s, inner) => `<g transform="translate(${x} ${y}) scale(${s}) translate(-50 -50)">${inner}</g>`;
 const plaid = (a, b) => `<path d="M10 0 20 10 10 20 0 10Z" fill="${a}"/><path d="M0 0 20 20M20 0 0 20" stroke="${b}" stroke-width="1"/>`;
@@ -105,14 +116,17 @@ const scene = (body) => uri(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 
 const rnd = (n, seed) => { let x = seed; return Array.from({ length: n }, () => { x = (x * 16807) % 2147483647; return x / 2147483647; }); };
 const sprinkle = (n, seed, f) => { const r = rnd(n * 4, seed); return Array.from({ length: n }, (_, i) => f(r[i * 4] * 400, r[i * 4 + 1] * 800, r[i * 4 + 2], r[i * 4 + 3])).join(''); };
 
+// Fertig gerenderte Reiseposter, siehe tools/render-scenes.mjs
+const poster = (n) => ({ css: `url("img/${n}.webp")`, thumb: `url("img/${n}-klein.webp")` });
+
 export const BGS = [
   { id: 'green', name: 'Klassisch grün', price: 0, css: 'radial-gradient(ellipse at 50% 50%, #24832c, #1a6625 55%, #0d4218)' },
   { id: 'blue', name: 'Königsblau', price: 40, css: 'radial-gradient(ellipse at 50% 45%, #2b62ae, #1b4283 55%, #0b2250)' },
   { id: 'wine', name: 'Bordeaux', price: 40, css: 'radial-gradient(ellipse at 50% 45%, #952c44, #6b1a2f 55%, #3a0a18)' },
   { id: 'wood', name: 'Holztisch', price: 70, css: `radial-gradient(ellipse at 50% 45%, transparent, rgba(20,8,0,.55)), ${scene('<rect width="400" height="800" fill="#7a4b26"/>' + [0, 1, 2, 3, 4].map((i) => `<rect x="${i * 80}" width="78" height="800" fill="${['#87552d', '#7d4d27', '#8d5a31', '#784924', '#845229'][i]}"/><path d="M${i * 80 + 20} 0c14 200-12 420 6 800M${i * 80 + 46} 0c-16 260 16 500-4 800M${i * 80 + 62} 0c8 300-8 460 2 800" stroke="#5f3817" stroke-width="1.500" fill="none" opacity=".55"/>`).join(''))}` },
-  { id: 'sea', name: 'Am Meer', price: 90, css: scene('<defs><linearGradient id="g" x2="0" y2="1"><stop stop-color="#1c6fa3"/><stop offset=".6" stop-color="#3b9ab5"/><stop offset="1" stop-color="#2b8193"/></linearGradient></defs><rect width="400" height="800" fill="url(#g)"/><path d="M0 560c60-24 120 20 200 0s140-20 200 0v240H0Z" fill="#1d7690"/><path d="M0 625c70 22 130-20 200 0s130 22 200 0v175H0Z" fill="#155f78"/><path d="M0 705c80-26 150 14 220 0s120-18 180 0v95H0Z" fill="#d9b779"/><path d="M0 703c80-26 150 14 220 0s120-18 180 0" stroke="#eef9f7" stroke-width="6" fill="none"/>') },
-  { id: 'blossom', name: 'Kirschblüten', price: 120, css: scene('<defs><linearGradient id="g" x2="0" y2="1"><stop stop-color="#6d3f66"/><stop offset="1" stop-color="#a8617d"/></linearGradient></defs><rect width="400" height="800" fill="url(#g)"/>' + sprinkle(34, 77, (x, y, a, b) => `<g transform="translate(${x.toFixed()} ${y.toFixed()}) rotate(${(a * 360).toFixed()}) scale(${(0.18 + b * 0.24).toFixed(2)}) translate(-50 -50)" opacity="${(0.35 + a * 0.35).toFixed(2)}">${petals(5, 15, 21, 24, '#ffc9da')}<circle cx="50" cy="50" r="8" fill="#ffe7a6"/></g>`)) },
-  { id: 'night', name: 'Sternennacht', price: 150, css: scene('<defs><linearGradient id="g" x2="0" y2="1"><stop stop-color="#0a0f2c"/><stop offset="1" stop-color="#2c3a78"/></linearGradient></defs><rect width="400" height="800" fill="url(#g)"/>' + sprinkle(120, 5, (x, y, a, b) => `<circle cx="${x.toFixed()}" cy="${(y * 0.85).toFixed()}" r="${(0.6 + a * 1.6).toFixed(1)}" fill="${b > 0.7 ? '#ffe5a0' : '#fff'}" opacity="${(0.4 + b * 0.6).toFixed(2)}"/>`) + '<path d="M0 690 90 590l70 70 90-110 150 140v110H0Z" fill="#121a40"/><path d="M0 740c120-50 260-40 400 0v60H0Z" fill="#0b1130"/>') },
+  { id: 'sea', name: 'Am Meer', price: 90, ...poster('sea') },
+  { id: 'blossom', name: 'Kirschblüten', price: 120, ...poster('blossom') },
+  { id: 'night', name: 'Sternennacht', price: 150, ...poster('night') },
   { id: 'luxury', name: 'Samt und Gold', price: 220, css: `radial-gradient(ellipse at 50% 45%, transparent 20%, rgba(0,0,0,.6)), url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80"><rect width="80" height="80" fill="#0e3b2a"/><path d="M40 0 80 40 40 80 0 40Z" fill="none" stroke="${GOLD}" stroke-width="1" opacity=".55"/><path d="M40 28c3 8 4 9 12 12-8 3-9 4-12 12-3-8-4-9-12-12 8-3 9-4 12-12Z" fill="${GOLD}" opacity=".6"/></svg>`)}")` },
   { id: 'swirl', name: 'Farbstrudel', secret: 'Die Uhr mag es, wenn man sie siebenmal schnell antippt.', pixelated: true, get css() { return swirl(); } },
 ];
@@ -122,7 +136,7 @@ for (const l of LANDS) {
   const item = (label, price) => ({ id: l.id, land: l.id, label, name: `${l.name}-${label}`, price });
   BACKS.push({ ...item('Rücken', 40), svg: back(color, tile, tw, th, `${frame(rim)}<circle cx="50" cy="72" r="33" fill="${disc}" stroke="${rim}" stroke-width="2.500"/>${at(50, 72, 0.46, l.art[hero])}${more}`) });
   FACES.push({ ...item('Karten', 80), bg: l.bg, line: l.line, ink: l.ink, art: courts(...l.art) });
-  BGS.push({ ...item('Hintergrund', 60), css: scene(l.scene) });
+  BGS.push({ ...item('Hintergrund', 60), ...poster(l.id) });
 }
 
 export const CATALOG = { bg: BGS, face: FACES, back: BACKS };

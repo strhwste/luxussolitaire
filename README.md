@@ -25,3 +25,14 @@ npm test                      # Regeln, Löser, Sicherung, Offline-Dateiliste
 GitHub Pages veröffentlicht jeden Stand von `main` (Settings → Pages → Deploy from a branch). Die Domain steht in `CNAME`, dazu gehört der DNS-Eintrag CNAME `solitaire` → `strhwste.github.io`.
 
 **Enforce HTTPS** muss eingeschaltet sein, sonst funktionieren Installation und Offline-Betrieb nicht.
+
+## Landschaften neu rendern
+
+Die Poster in `img/` entstehen aus `tools/scenes.mjs` (Ebenen, Verläufe, Korn) und werden fertig gerendert ausgeliefert, damit das Handy keine Filter berechnen muss:
+
+```
+FONT=/pfad/league-gothic.woff2 node tools/render-scenes.mjs [name ...]
+npm run stamp
+```
+
+Benötigt Playwright mit Chromium und die Schrift [League Gothic](https://github.com/theleagueof/league-gothic) (SIL Open Font License).
