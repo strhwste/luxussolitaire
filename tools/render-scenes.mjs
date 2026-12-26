@@ -2,7 +2,10 @@
 // Braucht Playwright mit Chromium.
 import { createRequire } from 'node:module';
 import { mkdirSync, writeFileSync } from 'node:fs';
-import { SCENES } from './scenes.mjs';
+import { SCENES as FIRST } from './scenes.mjs';
+import { SCENES_2 } from './scenes-2.mjs';
+
+const SCENES = { ...FIRST, ...SCENES_2 };
 
 const { chromium } = createRequire(import.meta.url)('playwright');
 const names = process.argv.slice(2).length ? process.argv.slice(2) : Object.keys(SCENES);

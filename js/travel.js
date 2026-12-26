@@ -1,8 +1,7 @@
 // Weltreise: je Land drei Motive (Bube, Dame, König; viewBox 0 0 100 100), ein Rückenmuster und ein Poster (img/<poster oder id>.webp).
+import { eyes, star, ring } from './travel-art.js';
+import { LANDS_2 } from './travel-2.js';
 
-const eyes = (x1, x2, y, r = 4) => [x1, x2].map((x) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#1d1d28"/><circle cx="${x + r * 0.35}" cy="${y - r * 0.35}" r="${r * 0.35}" fill="#fff"/>`).join('');
-const star = (cx, cy, r, fill) => `<path d="M${Array.from({ length: 10 }, (_, i) => { const a = -Math.PI / 2 + (i * Math.PI) / 5; const q = i % 2 ? r * 0.42 : r; return `${(cx + Math.cos(a) * q).toFixed(1)} ${(cy + Math.sin(a) * q).toFixed(1)}`; }).join('L')}Z" fill="${fill}"/>`;
-const ring = (n, body, off = 0) => Array.from({ length: n }, (_, i) => `<g transform="rotate(${off + (360 / n) * i} 50 50)">${body}</g>`).join('');
 
 const elephant = '<path d="M16 34C2 34 2 66 14 74c8 4 16-2 18-10ZM84 34c14 0 14 32 2 40-8 4-16-2-18-10Z" fill="#8793a6"/><path d="M15 42c-6 2-6 20 0 25 5 1 9-4 10-8ZM85 42c6 2 6 20 0 25-5 1-9-4-10-8Z" fill="#e0a9ae"/><path d="M50 14c20 0 30 16 28 34-2 14-10 20-17 22v12c0 14-17 16-20 6l6-2c2 3 6 2 6-3V72h-6v0C35 71 24 64 22 48 20 30 30 14 50 14Z" fill="#a3aec0"/><path d="M34 68c-4 6-4 12 0 16 2-5 4-9 7-13ZM66 68c4 6 4 12 0 16-2-5-4-9-7-13Z" fill="#fffbe9"/><path d="M50 10c8 5 14 12 16 22-10 6-22 6-32 0 2-10 8-17 16-22Z" fill="#c3262f"/><path d="M34 32c10 6 22 6 32 0" stroke="#f2c14e" stroke-width="4" fill="none"/><circle cx="50" cy="24" r="4" fill="#f2c14e"/><path d="M42 78h11M42 72h12" stroke="#8793a6" stroke-width="2"/>' + eyes(37, 63, 48, 3.6);
 const lotus = '<path d="M50 88C24 88 8 76 4 60c14-2 26 4 34 14ZM50 88c26 0 42-12 46-28-14-2-26 4-34 14Z" fill="#e2689b"/><path d="M50 88C30 82 20 60 22 38c14 6 24 22 28 50ZM50 88c20-6 30-28 28-50-14 6-24 22-28 50Z" fill="#f08db5"/><path d="M50 88C34 66 36 36 50 16c14 20 16 50 0 72Z" fill="#ffc2d8"/><path d="M50 84V54" stroke="#e2689b" stroke-width="2"/><path d="M14 90c24 8 48 8 72 0-10 8-62 8-72 0Z" fill="#3d8b52"/>';
@@ -85,4 +84,5 @@ export const LANDS = [
     id: 'mountains', poster: 'night', name: 'Berge', art: [campfire, fox, stag], bg: '#fdfcfa', line: '#9aa3cf', ink: ['#1b2450', '#c23a2a', '#c23a2a', '#1b2450'],
     back: ['#1a2354', '<path d="M0 26 13 6l13 20Z" fill="#33418a"/><path d="M13 6 8.500 13l3 2 1.500-2 2 2 2.500-2Z" fill="#e8ecff"/><circle cx="3" cy="5" r=".9" fill="#ffe9a8"/><circle cx="23" cy="9" r=".7" fill="#fff"/>', 26, 26, '#f0a94e', '#e9e4f5', 1],
   },
+  ...LANDS_2,
 ];
