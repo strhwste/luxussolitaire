@@ -1,6 +1,7 @@
 import * as L from './logic.js';
 import * as S from './store.js';
-import { CATALOG, find, backCss, suitIcon } from './themes.js';
+import { CATALOG, SECRETS, find, backCss, grain, suitIcon } from './themes.js';
+import { LANDS } from './travel.js';
 import { playWin } from './effects.js';
 
 const $ = (s) => document.querySelector(s);
@@ -31,7 +32,7 @@ const cards = []; const slots = { f: [], t: [] };
 
 function faceHtml(id, face) {
   const s = L.suit(id); const r = L.rank(id);
-  return `<div class="rk${r === 10 ? ' ten' : ''}">${L.RANK_CH[r - 1]}</div><div class="su">${suitIcon(s)}</div><div class="art"><svg viewBox="0 0 100 100" aria-hidden="true">${face.art(s, r)}</svg></div>`;
+  return `<div class="rk${r === 10 ? ' ten' : ''}">${L.RANK_CH[r - 1]}</div><div class="su">${suitIcon(s, face)}</div><div class="art"><svg viewBox="0 0 100 100" aria-hidden="true">${face.art(s, r)}</svg></div>`;
 }
 function build() {
   const slot = (cls, html) => { const e = document.createElement('div'); e.className = `slot ${cls}`; e.innerHTML = html; board.append(e); return e; };
@@ -52,8 +53,10 @@ function faceVars(el, face) {
 }
 function applyTheme() {
   const face = find('face', data.sel.face);
-  document.body.style.backgroundImage = find('bg', data.sel.bg).css;
-  document.body.style.backgroundSize = data.sel.bg === 'luxury' ? 'cover, 80px 80px' : 'cover';
+  const bg = find('bg', data.sel.bg);
+  const plain = !bg.thumb && !bg.pixelated; const { style } = document.body; // Poster bringen ihr Korn selbst mit
+  style.backgroundImage = plain ? `${grain()}, ${bg.css}` : bg.css; style.imageRendering = bg.pixelated ? 'pixelated' : '';
+  style.backgroundSize = `${plain ? '128px 128px, ' : ''}cover${bg.id === 'luxury' ? ', 80px 80px' : ''}`;
   board.style.setProperty('--back', backCss(data.sel.back));
   faceVars(board, face);
   cards.forEach((e, id) => { e.firstChild.innerHTML = faceHtml(id, face); });
@@ -152,7 +155,7 @@ async function newGame({ order, daily = null } = {}) {
     ({ st, order } = await L.makeDeal(seed, draw, solvable || Boolean(daily), () => sleep(0)));
     toast('');
   }
-  g = { st, order, daily, hist: [], won: false };
+  g = { st, order, daily, hist: [], won: false, helped: false };
   store();
   // Austeilen: erst alles auf den Stapel, dann nacheinander auf die Spalten
   board.classList.add('instant');
@@ -176,7 +179,7 @@ function move(mv, auto = false) {
 }
 function undo() {
   if (busy || g.won || !g.hist.length) return;
-  clearHint(); plan = null;
+  clearHint(); plan = null; g.helped = true;
   const { time } = g.st;
   g.st = JSON.parse(g.hist.pop()); g.st.time = time;
   render(); store();
@@ -271,7 +274,7 @@ let hintTimer = 0;
 function clearHint() { clearTimeout(hintTimer); document.querySelectorAll('.glow').forEach((e) => e.classList.remove('glow')); $('#toast').classList.remove('on'); }
 function hint() {
   if (busy || g.won) return;
-  clearHint();
+  clearHint(); g.helped = true;
   const { st } = g;
   if (!plan) plan = L.solve(st, 5000);
   const lost = plan === false;
@@ -304,7 +307,7 @@ function toast(text, ms = 4000) {
 function endFx() { clearTimeout(winTimer); if (stopFx) stopFx(); stopFx = null; fx.hidden = true; }
 function nextGoal() {
   return Object.entries(CATALOG).flatMap(([kind, list]) => list.map((x) => ({ kind, ...x })))
-    .filter((x) => !data.owned[x.kind].includes(x.id)).sort((a, b) => a.price - b.price)[0];
+    .filter((x) => !x.secret && !data.owned[x.kind].includes(x.id)).sort((a, b) => a.price - b.price)[0];
 }
 function win() {
   g.won = true;
@@ -326,6 +329,8 @@ function win() {
     gains.push(['Tagesspiel', 20 + 5 * Math.min(data.daily.streak, 6)]);
   }
   const sum = gains.reduce((a, x) => a + x[1], 0); data.coins += sum;
+  const found = [!g.helped && ['face', 'pixel'], s.streak >= 3 && ['back', 'joker'], new Date().getHours() < 5 && ['back', 'owl']]
+    .filter((x) => x && reveal(...x)).map(([kind, id]) => find(kind, id).name);
   save(); store(); hud(); closeAll();
 
   const kinds = ['cascade', 'fireworks', 'confetti'];
@@ -348,10 +353,27 @@ function win() {
       : data.coins >= goal.price ? `<p class="rec">Du kannst „${goal.name}“ freischalten!</p>`
         : `<div class="goal"><i style="width:${(data.coins / goal.price) * 100}%"></i></div><p class="note">Noch ${goal.price - data.coins} Münzen bis „${goal.name}“</p>`;
     dialog(`<h2>Gewonnen!</h2><div class="result"><div>Punkte<b>${st.score}</b>${mark('score')}</div><div>Zeit<b>${fmt(st.time)}</b>${mark('time')}</div><div>Züge<b>${st.moves}</b>${mark('moves')}</div></div>
-      <p><span class="coins">+${sum} Münzen</span></p><p class="note">${gains.map(([n, c]) => `${n} +${c}`).join(' · ')}</p>${goalHtml}`,
+      <p><span class="coins">+${sum} Münzen</span></p><p class="note">${gains.map(([n, c]) => `${n} +${c}`).join(' · ')}</p>${found.length ? `<p class="rec">${found.length > 1 ? 'Geheimnisse' : 'Geheimnis'} gefunden: ${found.map((n) => `„${n}“`).join(', ')}</p>` : ''}${goalHtml}`,
     [['Neues Spiel', () => newGame(), true], ['Zur Sammlung', () => menu('shop')]], true);
   }
 }
+
+/* ---------- Geheimnisse ---------- */
+function reveal(kind, id) {
+  if (data.owned[kind].includes(id)) return false;
+  data.owned[kind].push(id); return true;
+}
+let taps = [];
+$('#time').addEventListener('click', () => {
+  if (busy || !g || g.won) return;
+  const now = Date.now(); taps = [...taps.filter((t) => now - t < 4000), now];
+  if (taps.length === 4 && !data.owned.bg.includes('swirl')) toast('Die Uhr kichert …', 1500);
+  if (taps.length < 7) return;
+  taps = [];
+  if (!reveal('bg', 'swirl')) return;
+  save(); toast('');
+  dialog('<h2>Geheimnis gefunden!</h2><p>Der Hintergrund „Farbstrudel“ gehört jetzt dir.</p>', [['Gleich anschauen', () => { data.sel.bg = 'swirl'; save(); applyTheme(); }, true], ['Später']]);
+});
 
 /* ---------- Dialoge und Menü ---------- */
 function closeAll() { dlg.hidden = true; sheet.hidden = true; }
@@ -396,10 +418,8 @@ function menu(t = tab, keep = false) {
       ${standalone() ? '' : `<h3>Als App</h3>${installEvt ? '<button class="btn main" data-do="install">Auf dem Handy installieren</button>' : `<p class="note">${installText()}</p>`}`}
       <h3>Sicherung</h3><p class="note">Punkte, Münzen und Freigespieltes liegen nur auf diesem Gerät. Mit einer Sicherung ziehst du auf ein neues Handy um.</p>
       <button class="btn" data-do="export">Sicherung speichern</button><button class="btn" data-do="import">Sicherung laden</button>`,
-    shop: () => [['back', 'Kartenrücken'], ['face', 'Kartenbilder'], ['bg', 'Hintergründe']].map(([kind, title]) => `<h3>${title}</h3><div class="shop">${CATALOG[kind].map((x) => {
-      const own = data.owned[kind].includes(x.id); const on = data.sel[kind] === x.id;
-      return `<button class="item${on ? ' on' : ''}" data-kind="${kind}" data-item="${x.id}"><div class="prev ${kind === 'bg' ? 'wide' : ''} ${own ? '' : 'locked'}"></div>${x.name}<span class="state ${on ? 'ok' : ''}">${on ? 'Ausgewählt' : own ? 'Auswählen' : `<span class="coins">${x.price}</span>`}</span></button>`;
-    }).join('')}</div>`).join(''),
+    shop: () => [['back', 'Kartenrücken'], ['face', 'Kartenbilder'], ['bg', 'Hintergründe']].map(([kind, title]) => shelf(title, CATALOG[kind].filter((x) => !x.land && (!x.secret || data.owned[kind].includes(x.id))).map((x) => [kind, x]))).join('')
+      + LANDS.map((l, i) => shelf(`${i ? '' : '<span class="trip">Weltreise</span>'}${l.name}`, ['back', 'face', 'bg'].map((kind) => [kind, find(kind, kind === 'bg' ? l.poster || l.id : l.id)]))).join('') + secretsHtml(),
     best: () => {
       const s = data.stats; const m1 = s.mode[1]; const m3 = s.mode[3]; const row = (n, a, b) => `<tr><td>${n}</td><td>${a ?? '–'}</td><td>${b ?? '–'}</td></tr>`;
       const tm = (v) => (v ? fmt(v) : null);
@@ -412,9 +432,19 @@ function menu(t = tab, keep = false) {
     <div class="tabs">${[['set', 'Optionen'], ['shop', 'Sammlung'], ['best', 'Rekorde']].map(([k, n]) => `<button data-tab="${k}" class="${k === tab ? 'on' : ''}">${n}</button>`).join('')}</div><div class="body">${views[tab]()}</div></div>`;
   sheet.querySelectorAll('.item').forEach((b) => {
     const { kind, item } = b.dataset; const prev = b.firstChild; const x = find(kind, item);
-    if (kind === 'face') { faceVars(prev, x); prev.innerHTML = `<div class="card up s1"><div class="face">${faceHtml(13 + 11, x)}</div></div>`; } else if (kind === 'back') { prev.style.backgroundImage = backCss(item); prev.style.backgroundSize = '100% 100%'; } else { prev.style.backgroundImage = x.css; if (item === 'luxury') prev.style.backgroundSize = 'cover, 28px 28px'; }
+    if (kind === 'face') { faceVars(prev, x); prev.innerHTML = `<div class="card up s1"><div class="face">${faceHtml(13 + 11, x)}</div></div>`; } else if (kind === 'back') { prev.style.backgroundImage = backCss(item); prev.style.backgroundSize = '100% 100%'; } else { prev.style.backgroundImage = x.thumb || x.css; if (item === 'luxury') prev.style.backgroundSize = 'cover, 28px 28px'; if (x.pixelated) prev.style.imageRendering = 'pixelated'; }
   });
   sheet.hidden = false; sheet.querySelector('.body').scrollTop = y;
+}
+function shelf(title, items) {
+  return `<h3>${title}</h3><div class="shop">${items.map(([kind, x]) => {
+    const own = data.owned[kind].includes(x.id); const on = data.sel[kind] === x.id;
+    return `<button class="item${on ? ' on' : ''}" data-kind="${kind}" data-item="${x.id}"><div class="prev ${kind === 'bg' ? 'wide' : ''} ${own ? '' : 'locked'}"></div>${x.label || x.name}<span class="state ${on ? 'ok' : ''}">${on ? 'Ausgewählt' : own ? 'Auswählen' : `<span class="coins">${x.price}</span>`}</span></button>`;
+  }).join('')}</div>`;
+}
+function secretsHtml() {
+  const open = SECRETS.filter((x) => !data.owned[x.kind].includes(x.id));
+  return `<h3>Geheimnisse (${SECRETS.length - open.length} von ${SECRETS.length})</h3>${open.length ? open.map((x) => `<div class="riddle"><b>?</b><span>${x.secret}</span></div>`).join('') : '<p class="note">Du hast alle Geheimnisse gefunden!</p>'}`;
 }
 const installText = () => (isIos ? 'In Safari unten auf „Teilen“ tippen, dann „Zum Home-Bildschirm“. Danach das Spiel immer über das Symbol öffnen.' : 'Im Browser-Menü (⋮) auf „App installieren“ oder „Zum Startbildschirm hinzufügen“ tippen.');
 function choose(kind, id) {

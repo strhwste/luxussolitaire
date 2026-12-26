@@ -1,5 +1,5 @@
 // Siegesanimationen auf einem Canvas über dem Spielfeld.
-import { SUIT_PATH, find } from './themes.js';
+import { SUIT_PATH, suitPaths, find } from './themes.js';
 import { RANK_CH } from './logic.js';
 
 const GOLDS = ['#ffd65c', '#f2b134', '#fff1b8', '#ff7a59', '#7fd8ff', '#c6a2ff', '#9be68a'];
@@ -18,7 +18,7 @@ function cardImage(id, w, h, dpr, face) {
   x.fillStyle = face.ink[s];
   x.font = `700 ${w * 0.54}px -apple-system, "Helvetica Neue", Arial, sans-serif`; x.textBaseline = 'top';
   x.fillText(RANK_CH[id % 13], w * 0.06, h * 0.03);
-  const pip = (px, py, size) => { x.save(); x.translate(px, py); x.scale(size / 100, size / 100); x.fill(new Path2D(SUIT_PATH[s])); x.restore(); };
+  const pip = (px, py, size) => { x.save(); x.translate(px, py); x.scale(size / 100, size / 100); x.fill(new Path2D(suitPaths(face)[s])); x.restore(); };
   pip(w * 0.61, h * 0.04, w * 0.35); pip(w * 0.17, h * 0.51, w * 0.66);
   return c;
 }

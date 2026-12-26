@@ -66,7 +66,11 @@ console.log('Alle Tests bestanden');
 const { readdirSync, readFileSync } = await import('node:fs');
 const root = new URL('..', import.meta.url);
 const sw = readFileSync(new URL('sw.js', root), 'utf8');
-for (const dir of ['js', 'css', 'icons']) for (const f of readdirSync(new URL(dir, root))) assert.ok(sw.includes(`'${dir}/${f}'`), `${dir}/${f} fehlt in sw.js`);
+for (const dir of ['js', 'css', 'icons', 'img']) for (const f of readdirSync(new URL(dir, root))) assert.ok(sw.includes(`'${dir}/${f}'`), `${dir}/${f} fehlt in sw.js`);
+
+// Sammlung: eindeutige IDs je Art
+const { CATALOG } = await import('../js/themes.js');
+for (const list of Object.values(CATALOG)) assert.equal(new Set(list.map((x) => x.id)).size, list.length);
 
 // Kaputte Sicherungen ergeben immer einen gültigen Stand
 const { normalize, exportText, importText } = await import('../js/store.js');
@@ -75,6 +79,8 @@ for (const bad of [null, 5, [], { coins: '<b>', owned: { bg: 3 }, sel: { bg: 'x'
 }
 assert.equal(normalize(null).settings.solvable, false); // Voreinstellung: aus
 assert.equal(normalize({ settings: { solvable: true } }).settings.solvable, true);
+assert.ok(!normalize(null).owned.bg.includes('swirl') && !normalize(null).owned.face.includes('pixel')); // Geheimes ist nicht vorab offen
+assert.ok(normalize({ owned: { back: ['joker'] } }).owned.back.includes('joker'));
 const full = normalize({ coins: 77, owned: { back: ['rose'] }, sel: { back: 'rose' }, settings: { draw: 3, solvable: false, hand: 'left' } });
 assert.equal(full.settings.hand, 'left'); assert.equal(normalize({ settings: { hand: 'x' } }).settings.hand, 'off');
 assert.deepEqual(importText(exportText(full)), full);
