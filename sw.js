@@ -1,7 +1,7 @@
 // Offline-Betrieb: Alle Dateien werden bei der Installation komplett gespeichert.
 // Die Kennung ist die Prüfsumme der Dateien (`npm run stamp` nach jeder Änderung),
 // dadurch lädt jede neue Version einmal vollständig neu und mischt sich nie mit der alten.
-const CACHE = 'luxussolitaire-5221c3a90891';
+const CACHE = 'luxussolitaire-eb1ce388c342';
 const FILES = [
   './', 'index.html', 'manifest.webmanifest', 'css/style.css',
   'js/main.js', 'js/logic.js', 'js/store.js', 'js/themes.js', 'js/effects.js', 'js/travel.js',

@@ -53,10 +53,6 @@ export class Poster {
     this.body += `<rect x="0" y="${y - h}" width="${W}" height="${h * 2}" fill="${this.grad([[0, color, 0], [0.5, color, a], [1, color, 0]])}"/>`;
     return this;
   }
-  text(s, color, y = 733, size = 62, spacing = 6) {
-    this.body += `<text x="${W / 2 + spacing / 2}" y="${y}" text-anchor="middle" font-family="Poster" font-size="${size}" letter-spacing="${spacing}" fill="${color}">${s}</text>`;
-    return this;
-  }
   svg() { return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}"><defs>${this.defs}</defs>${this.body}<rect width="${W}" height="${H}" fill="${this.grad([[0, '#000', 0.28], [0.3, '#000', 0.05], [0.7, '#000', 0], [1, '#000', 0.3]])}"/></svg>`; }
 }
 

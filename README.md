@@ -31,8 +31,8 @@ GitHub Pages veröffentlicht jeden Stand von `main` (Settings → Pages → Depl
 Die Poster in `img/` entstehen aus `tools/scenes.mjs` (Ebenen, Verläufe, Korn) und werden fertig gerendert ausgeliefert, damit das Handy keine Filter berechnen muss:
 
 ```
-FONT=/pfad/league-gothic.woff2 node tools/render-scenes.mjs [name ...]
+node tools/render-scenes.mjs [name ...]
 npm run stamp
 ```
 
-Benötigt Playwright mit Chromium und die Schrift [League Gothic](https://github.com/theleagueof/league-gothic) (SIL Open Font License).
+Benötigt Playwright mit Chromium.

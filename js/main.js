@@ -419,7 +419,7 @@ function menu(t = tab, keep = false) {
       <h3>Sicherung</h3><p class="note">Punkte, Münzen und Freigespieltes liegen nur auf diesem Gerät. Mit einer Sicherung ziehst du auf ein neues Handy um.</p>
       <button class="btn" data-do="export">Sicherung speichern</button><button class="btn" data-do="import">Sicherung laden</button>`,
     shop: () => [['back', 'Kartenrücken'], ['face', 'Kartenbilder'], ['bg', 'Hintergründe']].map(([kind, title]) => shelf(title, CATALOG[kind].filter((x) => !x.land && (!x.secret || data.owned[kind].includes(x.id))).map((x) => [kind, x]))).join('')
-      + LANDS.map((l, i) => shelf(`${i ? '' : '<span class="trip">Weltreise</span>'}${l.name}`, ['back', 'face', 'bg'].map((kind) => [kind, find(kind, l.id)]))).join('') + secretsHtml(),
+      + LANDS.map((l, i) => shelf(`${i ? '' : '<span class="trip">Weltreise</span>'}${l.name}`, ['back', 'face', 'bg'].map((kind) => [kind, find(kind, kind === 'bg' ? l.poster || l.id : l.id)]))).join('') + secretsHtml(),
     best: () => {
       const s = data.stats; const m1 = s.mode[1]; const m3 = s.mode[3]; const row = (n, a, b) => `<tr><td>${n}</td><td>${a ?? '–'}</td><td>${b ?? '–'}</td></tr>`;
       const tm = (v) => (v ? fmt(v) : null);

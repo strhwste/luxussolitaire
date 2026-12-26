@@ -90,7 +90,6 @@ export const FACES = [
   { id: 'garden', name: 'Blumengarten', price: 120, bg: '#fffafa', line: '#e3b7c3', ink: ['#3d3696', '#b8143a', '#c9430f', '#1c6b30'], art: (s) => flowers[s] },
   { id: 'cats', name: 'Katzenbande', price: 160, bg: '#fffaf0', line: '#d9bd92', ink: ['#26304f', '#bf1d2c', '#bf1d2c', '#26304f'], art: courts(cat('#e9a04c', '#a75f1c', catTie), cat('#f4ece0', '#b7a68c', catBow), cat('#8f98a8', '#4d5564', catCrown)) },
   { id: 'pixel', name: 'Pixelkarten', secret: 'Gewinne ganz allein: ohne Tipp und ohne Zurück.', bg: '#f7f1e3', line: '#8b8478', ink: ['#3a3f5c', '#e23c33', '#e8741e', '#2c7f86'], paths: PIXEL_SUITS, art: (s, r) => (r === 11 ? pixelCap : r === 12 ? pixelQueen : r === 13 ? pixelKing : `<path d="${PIXEL_SUITS[s]}" fill="currentColor"/>`) },
-  { id: 'night', name: 'Mitternacht', price: 200, bg: '#17203a', line: '#d8b04a', ink: ['#f3ecd6', '#ff8a8a', '#ff8a8a', '#f3ecd6'], art: courts(plume, tiara, crown) },
 ];
 
 const back = (color, tile, tw, th, body, extra = '') => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 145" preserveAspectRatio="none"><defs><pattern id="p" width="${tw}" height="${th}" patternUnits="userSpaceOnUse">${tile}</pattern><radialGradient id="l" cx=".32" cy=".2" r="1"><stop stop-color="#fff" stop-opacity=".3"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".42"/></radialGradient></defs><rect width="100" height="145" rx="9" fill="#fffdf6"/><rect x="5" y="5" width="90" height="135" rx="6" fill="${color}"/><rect x="5" y="5" width="90" height="135" rx="6" fill="url(#p)"/><rect x="5" y="5" width="90" height="135" rx="6" fill="url(#l)"/>${body}${extra}</svg>`;
@@ -124,9 +123,6 @@ export const BGS = [
   { id: 'blue', name: 'Königsblau', price: 40, css: 'radial-gradient(ellipse at 50% 45%, #2b62ae, #1b4283 55%, #0b2250)' },
   { id: 'wine', name: 'Bordeaux', price: 40, css: 'radial-gradient(ellipse at 50% 45%, #952c44, #6b1a2f 55%, #3a0a18)' },
   { id: 'wood', name: 'Holztisch', price: 70, css: `radial-gradient(ellipse at 50% 45%, transparent, rgba(20,8,0,.55)), ${scene('<rect width="400" height="800" fill="#7a4b26"/>' + [0, 1, 2, 3, 4].map((i) => `<rect x="${i * 80}" width="78" height="800" fill="${['#87552d', '#7d4d27', '#8d5a31', '#784924', '#845229'][i]}"/><path d="M${i * 80 + 20} 0c14 200-12 420 6 800M${i * 80 + 46} 0c-16 260 16 500-4 800M${i * 80 + 62} 0c8 300-8 460 2 800" stroke="#5f3817" stroke-width="1.500" fill="none" opacity=".55"/>`).join(''))}` },
-  { id: 'sea', name: 'Am Meer', price: 90, ...poster('sea') },
-  { id: 'blossom', name: 'Kirschblüten', price: 120, ...poster('blossom') },
-  { id: 'night', name: 'Sternennacht', price: 150, ...poster('night') },
   { id: 'luxury', name: 'Samt und Gold', price: 220, css: `radial-gradient(ellipse at 50% 45%, transparent 20%, rgba(0,0,0,.6)), url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80"><rect width="80" height="80" fill="#0e3b2a"/><path d="M40 0 80 40 40 80 0 40Z" fill="none" stroke="${GOLD}" stroke-width="1" opacity=".55"/><path d="M40 28c3 8 4 9 12 12-8 3-9 4-12 12-3-8-4-9-12-12 8-3 9-4 12-12Z" fill="${GOLD}" opacity=".6"/></svg>`)}")` },
   { id: 'swirl', name: 'Farbstrudel', secret: 'Die Uhr mag es, wenn man sie siebenmal schnell antippt.', pixelated: true, get css() { return swirl(); } },
 ];
@@ -136,7 +132,8 @@ for (const l of LANDS) {
   const item = (label, price) => ({ id: l.id, land: l.id, label, name: `${l.name}-${label}`, price });
   BACKS.push({ ...item('Rücken', 40), svg: back(color, tile, tw, th, `${frame(rim)}<circle cx="50" cy="72" r="33" fill="${disc}" stroke="${rim}" stroke-width="2.500"/>${at(50, 72, 0.46, l.art[hero])}${more}`) });
   FACES.push({ ...item('Karten', 80), bg: l.bg, line: l.line, ink: l.ink, art: courts(...l.art) });
-  BGS.push({ ...item('Hintergrund', 60), ...poster(l.id) });
+  const img = l.poster || l.id; // Käufe hängen an der Bild-ID
+  BGS.push({ ...item('Hintergrund', 60), id: img, ...poster(img) });
 }
 
 export const CATALOG = { bg: BGS, face: FACES, back: BACKS };

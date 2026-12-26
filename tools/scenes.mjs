@@ -1,4 +1,4 @@
-// Landschaften als Reiseposter. Maße: 400 x 867, unten liegen Schriftzug (~750) und Knopfleiste (ab ~770).
+// Landschaften als Reiseposter. Maße: 400 x 867, unten liegt die Knopfleiste (ab ~770).
 import { Poster, W, H, rng, ridge, close, poly, curve, hill, fir, firs, forest, branches, palm } from './poster.mjs';
 
 const RIGHT = [0, 0, 1, 0]; const LEFT = [1, 0, 0, 0]; const DOWN = [0, 0, 0, 1]; const UP = [0, 1, 0, 0];
@@ -69,7 +69,7 @@ S.bavaria = () => {
   p.shape(hill([[0, 676], [90, 690], [190, 706], [300, 696], [400, 672]]), ['#86ab4c', '#3c7040', '#1d4a33'], ['#173f2e', RIGHT, 0.05, 0.75]);
   let fl = ''; const z = rng(15); for (let i = 0; i < 150; i++) { const x = z() * 400; const y = 704 + z() * 90; const c = ['#fff6dc', '#ffd45e', '#e8697d', '#b9a6ec'][Math.floor(z() * 4)]; fl += `<circle cx="${f(x)}" cy="${f(y)}" r="${f(0.9 + (y - 700) / 50)}" fill="${c}"/>`; } p.add(fl);
   p.add(firs([[8, 742, 210], [48, 746, 142], [386, 738, 176], [350, 742, 112], [80, 742, 84]], '#0e322f', '#2c6148', 71));
-  return p.text('BAYERN', '#fff4d6');
+  return p;
 };
 
 S.usa = () => {
@@ -95,12 +95,12 @@ S.usa = () => {
   // Straße bis zum Horizont
   p.shape('M196 538h12L330 867H74Z', ['#8a6470', '#3b3344', '#241f30'], ['#17131f', DOWN, 0, 0.7]);
   p.add(`<path d="M196 538L74 867h9L198 538ZM208 538L330 867h-9L206 538Z" fill="#ffdfae" opacity=".8"/>`);
-  let d = ''; for (let i = 0; i < 9; i++) { const t = (i / 9) ** 1.9; const t2 = ((i + 0.52) / 9) ** 1.9; const a = 542 + t * 330; const b = 542 + t2 * 330; if (b > 660 && a < 742) continue; const wa = 0.6 + t * 4; const wb = 0.6 + t2 * 4; d += `M${f(202 - wa)} ${f(a)}h${f(wa * 2)}L${f(202 + wb)} ${f(b)}h${f(-wb * 2)}Z`; } p.add(`<path d="${d}" fill="#ffc94f"/>`);
+  let d = ''; for (let i = 0; i < 9; i++) { const t = (i / 9) ** 1.9; const t2 = ((i + 0.52) / 9) ** 1.9; const a = 542 + t * 330; const b = 542 + t2 * 330; const wa = 0.6 + t * 4; const wb = 0.6 + t2 * 4; d += `M${f(202 - wa)} ${f(a)}h${f(wa * 2)}L${f(202 + wb)} ${f(b)}h${f(-wb * 2)}Z`; } p.add(`<path d="${d}" fill="#ffc94f"/>`);
   // alter Straßenkreuzer von hinten auf der rechten Spur
   p.add(`<g transform="translate(227 652) scale(.6)"><ellipse cx="0" cy="20" rx="36" ry="5" fill="#140f1a" opacity=".6"/><path d="M-26 14v8h9v-8ZM17 14v8h9v-8Z" fill="#17131f"/><path d="M-18-15C-16-22-10-24 0-24s16 2 18 9l3 9h-42Z" fill="#8fd0c6"/><path d="M-14-13c1-6 5-7 14-7s13 1 14 7l1 5h-30Z" fill="#29465a"/><path d="M-32 0c0-6 8-8 32-8s32 2 32 8l1 14c0 3-3 4-6 4h-54c-3 0-6-1-6-4Z" fill="${p.grad([[0, '#5bc0b4'], [0.5, '#2f9c96'], [1, '#176468']])}"/><path d="M-34-3l8-5 4 9h-11ZM34-3l-8-5-4 9h11Z" fill="#2f9c96"/><circle cx="-26" cy="5" r="3.500" fill="#ff5b4a"/><circle cx="26" cy="5" r="3.500" fill="#ff5b4a"/><path d="M-32 12h64v4h-64Z" fill="#f3ead8"/><path d="M-8 4H8v6H-8Z" fill="#fff4d8"/></g>`);
   // Salbeibüsche
-  let sage = ''; const q = rng(77); for (let i = 0; i < 46; i++) { const y = 600 + (i / 46) * 104; const side = i % 2; const edge = 200 + (side ? 1 : -1) * (10 + (y - 538) * 0.4); const x = side ? edge + q() * (400 - edge) : q() * edge; const s = (y - 560) / 62; let b = ''; for (let k = 0; k < 9; k++) { const a = -Math.PI * (0.1 + 0.8 * (k / 8)); b += `M0 0L${f(Math.cos(a) * 9)} ${f(Math.sin(a) * 8 - 1)}`; } sage += `<g transform="translate(${f(x)} ${f(y)}) scale(${f(s)})"><ellipse cx="3" cy="1" rx="9" ry="2" fill="#2d1220" opacity=".6"/><path d="${b}" stroke="${i % 3 ? '#5d7a58' : '#8a9a62'}" stroke-width="2.600" stroke-linecap="round"/></g>`; } p.add(sage);
-  return p.text('ARIZONA', '#ffedc2', 733, 60, 5);
+  let sage = ''; const q = rng(77); for (let i = 0; i < 46; i++) { const y = 600 + (i / 46) * 150; const side = i % 2; const edge = 200 + (side ? 1 : -1) * (10 + (y - 538) * 0.4); const x = side ? edge + q() * (400 - edge) : q() * edge; const s = (y - 560) / 62; let b = ''; for (let k = 0; k < 9; k++) { const a = -Math.PI * (0.1 + 0.8 * (k / 8)); b += `M0 0L${f(Math.cos(a) * 9)} ${f(Math.sin(a) * 8 - 1)}`; } sage += `<g transform="translate(${f(x)} ${f(y)}) scale(${f(s)})"><ellipse cx="3" cy="1" rx="9" ry="2" fill="#2d1220" opacity=".6"/><path d="${b}" stroke="${i % 3 ? '#5d7a58' : '#8a9a62'}" stroke-width="2.600" stroke-linecap="round"/></g>`; } p.add(sage);
+  return p;
 };
 
 S.thailand = () => {
@@ -120,7 +120,7 @@ S.thailand = () => {
   karst(66, 388, 78, 540, 14, '#8a3f78', '#b85c7a', '#54265f', '#6d3069'); karst(358, 372, 92, 542, 17, '#7a3873', '#ad557a', '#4a2159', '#5d2a62');
   // Meer mit Sonnenbahn
   p.shape(`M0 536H${W}V${H}H0Z`, [[0, '#f7a071'], [0.12, '#b5597c'], [0.4, '#4c3a78'], [1, '#1b1b42']], ['#231c50', DOWN, 0, 0.6]);
-  const q = rng(9); let g = ''; for (let i = 0; i < 90; i++) { const y = 540 + (i / 90) ** 1.3 * 130; const s = 10 + (y - 536) * 0.36; const w = 4 + q() * s * 0.8; g += `<path d="M${f(sx + (q() - 0.5) * s * 1.9 - w / 2)} ${f(y)}h${f(w)}" stroke-width="${f(1 + (y - 536) / 80)}"/>`; } p.add(`<g stroke="#ffe0a0" stroke-linecap="round" opacity=".85">${g}</g>`);
+  const q = rng(9); let g = ''; for (let i = 0; i < 90; i++) { const y = 540 + (i / 90) ** 1.3 * 185; const s = 10 + (y - 536) * 0.36; const w = 4 + q() * s * 0.8; g += `<path d="M${f(sx + (q() - 0.5) * s * 1.9 - w / 2)} ${f(y)}h${f(w)}" stroke-width="${f(1 + (y - 536) / 80)}"/>`; } p.add(`<g stroke="#ffe0a0" stroke-linecap="round" opacity=".85">${g}</g>`);
   // Landzunge mit Tempel: Bäume verdecken den Sockel
   p.shape(hill([[0, 514], [50, 516], [112, 524], [160, 536], [204, 551]], 556), ['#4c2560', '#2d1747'], ['#1b0f33', LEFT, 0.8, 0.1]);
   const chedi = (x, y, s) => { p.shape(`M${x} ${y - 92 * s}l${1.3 * s} ${34 * s}q${1 * s} ${9 * s} ${5 * s} ${13 * s}l${1 * s} ${4 * s}q${10 * s} ${5 * s} ${11 * s} ${22 * s}h${3 * s}v${5 * s}h${3 * s}v${6 * s}h${3 * s}v${10 * s}h${-54.600 * s}v${-10 * s}h${3 * s}v${-6 * s}h${3 * s}v${-5 * s}h${3 * s}q${1 * s} ${-17 * s} ${11 * s} ${-22 * s}l${1 * s} ${-4 * s}q${4 * s} ${-4 * s} ${5 * s} ${-13 * s}Z`, p.grad([[0, '#b8662c'], [0.45, '#f7bf52'], [0.75, '#ffe9a6'], [1, '#d98a3a']], RIGHT), ['#7a3a2a', LEFT, 0, 0.8]); p.add(`<path d="M${x - 12 * s} ${y - 19 * s}h${24 * s}M${x - 17 * s} ${y - 14 * s}h${34 * s}M${x - 5 * s} ${y - 41 * s}h${10 * s}M${x - 3 * s} ${y - 52 * s}h${6 * s}" stroke="#8a4a24" stroke-width="${1.300 * s}"/>`); };
@@ -130,7 +130,7 @@ S.thailand = () => {
   p.add(`<g transform="translate(150 648)"><path d="M8 22c40 12 120 12 172 0-30 20-140 22-172 0Z" fill="#120c2c" opacity=".55"/><path d="M-6-44C2-16 14 2 34 8h118c14-1 26-6 34-14-12 26-24 30-40 32H44C16 24-2-6-12-40Z" fill="${p.grad([[0, '#b55a35'], [0.5, '#6e2f3a'], [1, '#33173a']])}"/><path d="M-4-36C6-10 18 4 36 9h114c12-1 22-5 30-11" stroke="#ffc56b" stroke-width="2.500" fill="none"/><path d="M54-28h84l9 8H45Z" fill="${p.grad([[0, '#ffb35c'], [1, '#c4483f']])}"/><path d="M56-20V8M80-20V8M106-20V8M132-20V8" stroke="#2b1430" stroke-width="2.500"/><path d="M168-2l34 26" stroke="#2b1430" stroke-width="3"/><circle cx="154" cy="-12" r="5" fill="#2b1430"/><path d="M147 6c0-10 3-13 7-13s8 4 8 13Z" fill="#2b1430"/><g stroke-width="4" fill="none" stroke-linecap="round"><path d="M-12-36c6 4 9 2 10-4" stroke="#ff5f8f"/><path d="M-9-30c6 3 9 1 10-4M-8-30c-4 10-2 18 1 26" stroke="#ffd45e"/><path d="M-4-28c-2 10 1 18 5 23" stroke="#7fd6c2"/></g></g>`);
   p.add(palm(10, 800, 420, 26, '#170d2e', '#4a2560', 3, 92) + palm(398, 800, 262, -30, '#170d2e', '#4a2560', 8, 74));
   p.shape(hill([[0, 716], [80, 742], [200, 764], [320, 752], [400, 720]]), ['#2a1742', '#120b26']);
-  return p.text('THAILAND', '#ffe6b0', 736, 58, 4);
+  return p;
 };
 
 S.china = () => {
@@ -166,7 +166,7 @@ S.china = () => {
   p.add(`<g fill="none" stroke="#1b1a20" stroke-linecap="round"><path d="M-6 742C30 690 24 640 60 590" stroke-width="13"/><path d="M36 660C60 640 84 640 112 634M46 618C28 600 14 592-4 586M58 596C66 572 80 562 100 556" stroke-width="6"/></g>`);
   const cloud = (x, y, w) => { const r = rng(x + 40); let a = ''; let b = ''; for (let i = 0; i < 9; i++) { const t = i / 8; const xx = x - w / 2 + w * t; const h = 6 + Math.sin(t * Math.PI) * w * 0.13 + r() * 3; a += `<ellipse cx="${f(xx)}" cy="${f(y)}" rx="${f(w * 0.11)}" ry="${f(h)}"/>`; b += `<ellipse cx="${f(xx - 2)}" cy="${f(y - h * 0.35)}" rx="${f(w * 0.08)}" ry="${f(h * 0.45)}"/>`; } p.add(`<g fill="#0f3533">${a}</g><g fill="#3c7a5e">${b}</g>`); };
   cloud(116, 630, 78); cloud(4, 582, 74); cloud(98, 550, 70); cloud(56, 572, 54);
-  return p.text('CHINA', '#ffe9bf', 734, 64, 12);
+  return p;
 };
 
 S.australia = () => {
@@ -186,7 +186,7 @@ S.australia = () => {
   p.shape(hill([[0, 562], [130, 566], [260, 564], [400, 560]]), ['#dc6a3a', '#a33a2c', '#5a1f2c'], ['#4d1a2a', DOWN, 0, 0.7]);
   p.shape(hill([[0, 622], [120, 608], [260, 620], [400, 604]]), ['#b84a2e', '#4d1c2a'], ['#33121f', DOWN, 0, 0.9]);
   // Spinifex-Gras in Reihen, nach vorn größer
-  let sp = ''; const z = rng(50); for (let i = 0; i < 95; i++) { const y = 574 + (i / 95) ** 1.5 * 108; const s = 0.25 + (y - 570) / 105; const x = z() * 400; let b = ''; for (let k = 0; k < 11; k++) { const a = -Math.PI * (0.06 + 0.88 * (k / 10)); b += `M0 0Q${f(Math.cos(a) * 5)} ${f(Math.sin(a) * 9)} ${f(Math.cos(a) * 12)} ${f(Math.sin(a) * 9)}`; } sp += `<g transform="translate(${f(x)} ${f(y)}) scale(${f(s)})"><ellipse cx="4" cy="1" rx="12" ry="2.500" fill="#2b0f1d" opacity=".55"/><path d="${b}" fill="none" stroke="${i % 3 ? '#b59a4c' : '#e5c56a'}" stroke-width="1.700"/></g>`; } p.add(sp);
+  let sp = ''; const z = rng(50); for (let i = 0; i < 95; i++) { const y = 574 + (i / 95) ** 1.5 * 172; const s = 0.25 + (y - 570) / 105; const x = z() * 400; let b = ''; for (let k = 0; k < 11; k++) { const a = -Math.PI * (0.06 + 0.88 * (k / 10)); b += `M0 0Q${f(Math.cos(a) * 5)} ${f(Math.sin(a) * 9)} ${f(Math.cos(a) * 12)} ${f(Math.sin(a) * 9)}`; } sp += `<g transform="translate(${f(x)} ${f(y)}) scale(${f(s)})"><ellipse cx="4" cy="1" rx="12" ry="2.500" fill="#2b0f1d" opacity=".55"/><path d="${b}" fill="none" stroke="${i % 3 ? '#b59a4c' : '#e5c56a'}" stroke-width="1.700"/></g>`; } p.add(sp);
   // Känguru-Gruppe als Silhouette, Füße auf dem Boden
   const roo = (x, y, s, c) => `<g transform="translate(${x} ${y}) scale(${s})" fill="${c}"><path d="M3-58c2-5 1-9 3-12 2 3 3 5 3 8 2-3 4-5 6-7 0 5-2 8-4 11 5 2 8 5 9 8-1 3-6 3-10 2-1 6-2 10-1 14 5 4 9 8 11 13l-3 1c-4-4-8-7-12-9 2 8 1 14-3 20 0 4 1 6 3 7h12c1 2 0 3-2 3H-2c-2-6-3-10-3-14-10 6-22 12-38 13 12-5 22-12 28-20-2-14 2-26 10-32 5-4 8-3 8-6Z"/></g>`;
   p.add(`<ellipse cx="292" cy="658" rx="34" ry="4" fill="#2b0f1d" opacity=".6"/><ellipse cx="232" cy="640" rx="20" ry="2.500" fill="#2b0f1d" opacity=".6"/>` + roo(292, 657, 0.95, '#26101f') + roo(234, 640, 0.58, '#3a1626'));
@@ -194,7 +194,7 @@ S.australia = () => {
   const t = branches(44, 752, 96, -1.42, 15, 5, 26, 0.46, 0.76); p.add(t.svg('#3b1c2e')); p.add(`<g transform="translate(-2.500 -1)">${t.svg('#f3cfae').replace(/stroke-width="([\d.]+)"/g, (_, w) => `stroke-width="${f(w * 0.42)}"`)}</g>`);
   let tuft = ''; for (let k = 0; k < 15; k++) { const a = -Math.PI * (0.04 + 0.92 * (k / 14)); tuft += `M44 758Q${f(44 + Math.cos(a) * 14)} ${f(758 + Math.sin(a) * 20)} ${f(44 + Math.cos(a) * 34)} ${f(758 + Math.sin(a) * 22)}`; } p.add(`<path d="${tuft}" fill="none" stroke="#c9a552" stroke-width="3"/>`);
   const c = rng(61); let leaves = ''; for (const [x, y] of t.tips) for (let i = 0; i < 9; i++) { const a = c() * 7; leaves += `<ellipse cx="${f(x + Math.cos(a) * c() * 17)}" cy="${f(y + Math.sin(a) * c() * 11)}" rx="${f(4 + c() * 5)}" ry="${f(2.200 + c() * 2)}" fill="${['#24303a', '#3d5a4c', '#6d8a5a'][Math.floor(c() * 2.7)]}" transform="rotate(${f(c() * 70 - 35)} ${f(x)} ${f(y)})"/>`; } p.add(leaves);
-  return p.text('AUSTRALIEN', '#ffe5b5', 734, 54, 3);
+  return p;
 };
 
 S.southafrica = () => {
@@ -229,7 +229,7 @@ S.southafrica = () => {
   p.shape(hill([[0, 738], [90, 752], [220, 764], [330, 752], [400, 730]]), ['#3f7a55', '#143c3a'], ['#0d2f33', DOWN, 0, 0.8]);
   const protea = (x, y, s, rot) => { let o = ''; for (let i = 0; i < 9; i++) { const a = -62 + i * 15.500; o += `<path d="M0 0C-7-14-6-30 0-40 6-30 7-14 0 0Z" fill="${i % 2 ? '#f39ab0' : '#cf4470'}" transform="rotate(${a})"/>`; } for (let i = 0; i < 7; i++) o += `<path d="M0 0C-6-12-5-22 0-30 5-22 6-12 0 0Z" fill="${i % 2 ? '#ffd3d3' : '#ee7f9c'}" transform="rotate(${-36 + i * 12})"/>`; let lf = ''; for (let i = 0; i < 5; i++) lf += `<path d="M0 ${10 + i * 12}C${14} ${2 + i * 12} ${24} ${4 + i * 12} ${32} ${-6 + i * 12} ${28} ${10 + i * 12} ${14} ${16 + i * 12} 0 ${10 + i * 12}Z" fill="${i % 2 ? '#2f6a4c' : '#5a9a62'}" transform="scale(${i % 2 ? -1 : 1} 1)"/>`; p.add(`<g transform="translate(${x} ${y}) rotate(${rot}) scale(${s})"><path d="M0 0V80" stroke="#22503f" stroke-width="5"/>${lf}${o}</g>`); };
   protea(30, 742, 0.95, -10); protea(376, 732, 1.05, 9); protea(338, 766, 0.7, -6); protea(74, 768, 0.65, 8);
-  return p.text('SÜDAFRIKA', '#17395c', 736, 56, 3);
+  return p;
 };
 
 S.namibia = () => {
@@ -256,7 +256,7 @@ S.namibia = () => {
   // tote Kameldornbäume mit langen Schatten
   const tree = (x, y, len, w, seed, ang = -1.52) => { const t = branches(x, y, len, ang, w, 6, seed, 0.56, 0.75); p.add(`<g transform="translate(${x} ${y}) matrix(1 0 1.500 -.2 0 0) translate(${-x} ${-y})" opacity=".45">${t.svg('#8a5a55')}</g>`); p.add(t.svg('#2a1420')); p.add(`<g transform="translate(-1.600 0)">${t.svg('#a35a44').replace(/stroke-width="([\d.]+)"/g, (_, v) => `stroke-width="${f(v * 0.3)}"`)}</g>`); };
   tree(330, 690, 34, 7, 12); tree(196, 678, 18, 4, 33); tree(76, 728, 62, 13, 45, -1.42);
-  return p.text('NAMIBIA', '#7c2a26', 740, 62, 6);
+  return p;
 };
 
 S.sea = () => {
