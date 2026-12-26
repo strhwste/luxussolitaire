@@ -1,6 +1,7 @@
 import * as L from './logic.js';
 import * as S from './store.js';
 import { CATALOG, SECRETS, find, backCss, suitIcon } from './themes.js';
+import { LANDS } from './travel.js';
 import { playWin } from './effects.js';
 
 const $ = (s) => document.querySelector(s);
@@ -416,10 +417,8 @@ function menu(t = tab, keep = false) {
       ${standalone() ? '' : `<h3>Als App</h3>${installEvt ? '<button class="btn main" data-do="install">Auf dem Handy installieren</button>' : `<p class="note">${installText()}</p>`}`}
       <h3>Sicherung</h3><p class="note">Punkte, Münzen und Freigespieltes liegen nur auf diesem Gerät. Mit einer Sicherung ziehst du auf ein neues Handy um.</p>
       <button class="btn" data-do="export">Sicherung speichern</button><button class="btn" data-do="import">Sicherung laden</button>`,
-    shop: () => [['back', 'Kartenrücken'], ['face', 'Kartenbilder'], ['bg', 'Hintergründe']].map(([kind, title]) => `<h3>${title}</h3><div class="shop">${CATALOG[kind].filter((x) => !x.secret || data.owned[kind].includes(x.id)).map((x) => {
-      const own = data.owned[kind].includes(x.id); const on = data.sel[kind] === x.id;
-      return `<button class="item${on ? ' on' : ''}" data-kind="${kind}" data-item="${x.id}"><div class="prev ${kind === 'bg' ? 'wide' : ''} ${own ? '' : 'locked'}"></div>${x.name}<span class="state ${on ? 'ok' : ''}">${on ? 'Ausgewählt' : own ? 'Auswählen' : `<span class="coins">${x.price}</span>`}</span></button>`;
-    }).join('')}</div>`).join('') + secretsHtml(),
+    shop: () => [['back', 'Kartenrücken'], ['face', 'Kartenbilder'], ['bg', 'Hintergründe']].map(([kind, title]) => shelf(title, CATALOG[kind].filter((x) => !x.land && (!x.secret || data.owned[kind].includes(x.id))).map((x) => [kind, x]))).join('')
+      + LANDS.map((l, i) => shelf(`${i ? '' : '<span class="trip">Weltreise</span>'}${l.name}`, ['back', 'face', 'bg'].map((kind) => [kind, find(kind, l.id)]))).join('') + secretsHtml(),
     best: () => {
       const s = data.stats; const m1 = s.mode[1]; const m3 = s.mode[3]; const row = (n, a, b) => `<tr><td>${n}</td><td>${a ?? '–'}</td><td>${b ?? '–'}</td></tr>`;
       const tm = (v) => (v ? fmt(v) : null);
@@ -435,6 +434,12 @@ function menu(t = tab, keep = false) {
     if (kind === 'face') { faceVars(prev, x); prev.innerHTML = `<div class="card up s1"><div class="face">${faceHtml(13 + 11, x)}</div></div>`; } else if (kind === 'back') { prev.style.backgroundImage = backCss(item); prev.style.backgroundSize = '100% 100%'; } else { prev.style.backgroundImage = x.css; if (item === 'luxury') prev.style.backgroundSize = 'cover, 28px 28px'; if (x.pixelated) prev.style.imageRendering = 'pixelated'; }
   });
   sheet.hidden = false; sheet.querySelector('.body').scrollTop = y;
+}
+function shelf(title, items) {
+  return `<h3>${title}</h3><div class="shop">${items.map(([kind, x]) => {
+    const own = data.owned[kind].includes(x.id); const on = data.sel[kind] === x.id;
+    return `<button class="item${on ? ' on' : ''}" data-kind="${kind}" data-item="${x.id}"><div class="prev ${kind === 'bg' ? 'wide' : ''} ${own ? '' : 'locked'}"></div>${x.label || x.name}<span class="state ${on ? 'ok' : ''}">${on ? 'Ausgewählt' : own ? 'Auswählen' : `<span class="coins">${x.price}</span>`}</span></button>`;
+  }).join('')}</div>`;
 }
 function secretsHtml() {
   const open = SECRETS.filter((x) => !data.owned[x.kind].includes(x.id));

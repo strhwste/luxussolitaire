@@ -1,5 +1,7 @@
 // Alles, was man sammeln kann. Zeichnungen sind selbst gebaute SVGs, damit nichts nachgeladen werden muss.
 
+import { LANDS } from './travel.js';
+
 export const SUIT_PATH = [
   'M50 6C38 28 10 42 10 64c0 14 10 22 21 22 7 0 12-3 15-8-1 9-5 13-11 17h30c-6-4-10-8-11-17 3 5 8 8 15 8 11 0 21-8 21-22C90 42 62 28 50 6Z',
   'M50 92C36 74 8 58 8 34 8 20 18 10 30 10c9 0 16 5 20 13 4-8 11-13 20-13 12 0 22 10 22 24 0 24-28 40-42 58Z',
@@ -114,6 +116,14 @@ export const BGS = [
   { id: 'luxury', name: 'Samt und Gold', price: 220, css: `radial-gradient(ellipse at 50% 45%, transparent 20%, rgba(0,0,0,.6)), url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80"><rect width="80" height="80" fill="#0e3b2a"/><path d="M40 0 80 40 40 80 0 40Z" fill="none" stroke="${GOLD}" stroke-width="1" opacity=".55"/><path d="M40 28c3 8 4 9 12 12-8 3-9 4-12 12-3-8-4-9-12-12 8-3 9-4 12-12Z" fill="${GOLD}" opacity=".6"/></svg>`)}")` },
   { id: 'swirl', name: 'Farbstrudel', secret: 'Die Uhr mag es, wenn man sie siebenmal schnell antippt.', pixelated: true, get css() { return swirl(); } },
 ];
+
+for (const l of LANDS) {
+  const [color, tile, tw, th, rim, disc, hero] = l.back; const more = l.back[7] || '';
+  const item = (label, price) => ({ id: l.id, land: l.id, label, name: `${l.name}-${label}`, price });
+  BACKS.push({ ...item('Rücken', 40), svg: back(color, tile, tw, th, `${frame(rim)}<circle cx="50" cy="72" r="33" fill="${disc}" stroke="${rim}" stroke-width="2.500"/>${at(50, 72, 0.46, l.art[hero])}${more}`) });
+  FACES.push({ ...item('Karten', 80), bg: l.bg, line: l.line, ink: l.ink, art: courts(...l.art) });
+  BGS.push({ ...item('Hintergrund', 60), css: scene(l.scene) });
+}
 
 export const CATALOG = { bg: BGS, face: FACES, back: BACKS };
 export const find = (kind, id) => CATALOG[kind].find((x) => x.id === id) || CATALOG[kind][0];

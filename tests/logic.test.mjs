@@ -68,6 +68,10 @@ const root = new URL('..', import.meta.url);
 const sw = readFileSync(new URL('sw.js', root), 'utf8');
 for (const dir of ['js', 'css', 'icons']) for (const f of readdirSync(new URL(dir, root))) assert.ok(sw.includes(`'${dir}/${f}'`), `${dir}/${f} fehlt in sw.js`);
 
+// Sammlung: eindeutige IDs je Art
+const { CATALOG } = await import('../js/themes.js');
+for (const list of Object.values(CATALOG)) assert.equal(new Set(list.map((x) => x.id)).size, list.length);
+
 // Kaputte Sicherungen ergeben immer einen gültigen Stand
 const { normalize, exportText, importText } = await import('../js/store.js');
 for (const bad of [null, 5, [], { coins: '<b>', owned: { bg: 3 }, sel: { bg: 'x' }, stats: { top: [{ score: 9, day: '<i>' }], mode: 7 } }]) {

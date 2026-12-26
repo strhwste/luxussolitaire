@@ -15,6 +15,7 @@ npm test                      # Regeln, Löser, Sicherung, Offline-Dateiliste
 - `js/logic.js` Spielregeln und Löser (ohne DOM)
 - `js/main.js` Oberfläche und Eingabe
 - `js/themes.js` Kartenrücken, Kartenbilder, Hintergründe und ihre Preise
+- `js/travel.js` Weltreise: Motive und Landschaften je Land
 - `js/effects.js` Siegesanimationen
 - `js/store.js` Speichern und Sicherung
 - `sw.js` Offline-Betrieb; neue Dateien müssen dort in die Liste
