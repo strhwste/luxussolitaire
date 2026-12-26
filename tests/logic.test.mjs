@@ -75,6 +75,8 @@ for (const bad of [null, 5, [], { coins: '<b>', owned: { bg: 3 }, sel: { bg: 'x'
 }
 assert.equal(normalize(null).settings.solvable, false); // Voreinstellung: aus
 assert.equal(normalize({ settings: { solvable: true } }).settings.solvable, true);
+assert.ok(!normalize(null).owned.bg.includes('swirl') && !normalize(null).owned.face.includes('pixel')); // Geheimes ist nicht vorab offen
+assert.ok(normalize({ owned: { back: ['joker'] } }).owned.back.includes('joker'));
 const full = normalize({ coins: 77, owned: { back: ['rose'] }, sel: { back: 'rose' }, settings: { draw: 3, solvable: false, hand: 'left' } });
 assert.equal(full.settings.hand, 'left'); assert.equal(normalize({ settings: { hand: 'x' } }).settings.hand, 'off');
 assert.deepEqual(importText(exportText(full)), full);

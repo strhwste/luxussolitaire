@@ -45,7 +45,7 @@ export const loadGame = () => {
   const ids = [...st.t.flat().map((c) => c & 63), ...st.f.flat(), ...st.s, ...st.w];
   return ids.length === 52 && new Set(ids).size === 52 ? g : null;
 };
-export const saveGame = (g) => write(GAME, { st: g.st, order: g.order, daily: g.daily, hist: g.hist, won: g.won });
+export const saveGame = (g) => write(GAME, { st: g.st, order: g.order, daily: g.daily, hist: g.hist, won: g.won, helped: g.helped });
 
 export const exportText = (d) => JSON.stringify({ app: 'luxussolitaire', data: d });
 export function importText(text) {

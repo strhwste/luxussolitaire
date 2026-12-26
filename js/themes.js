@@ -25,6 +25,48 @@ const catCrown = `<path d="M34 24 30 4l12 9 8-13 8 13 12-9-4 20Z" fill="${GOLD}"
 const catBow = '<path d="M70 20 54 8v22ZM70 20 88 8v22Z" fill="currentColor"/><circle cx="71" cy="19" r="6" fill="currentColor"/>';
 const catTie = '<path d="M50 94 28 84v16ZM50 94l22-10v16Z" fill="currentColor"/><circle cx="50" cy="93" r="5" fill="currentColor"/>';
 
+// Pixelbilder: Zeilen aus Zeichen, jedes Zeichen außer "." ist ein Bildpunkt
+const pixels = (rows, ch) => {
+  const n = Math.max(rows.length, rows[0].length); const u = 100 / n; const ox = (n - rows[0].length) / 2; const oy = (n - rows.length) / 2;
+  let d = '';
+  rows.forEach((row, y) => [...row].forEach((c, x) => { if (ch ? c === ch : c !== '.') d += `M${((x + ox) * u).toFixed(2)} ${((y + oy) * u).toFixed(2)}h${(u + 0.15).toFixed(2)}v${(u + 0.15).toFixed(2)}h-${(u + 0.15).toFixed(2)}z`; }));
+  return d;
+};
+const PIXEL_SUITS = [
+  ['.....#.....', '....###....', '...#####...', '..#######..', '.#########.', '###########', '###########', '###########', '.####.####.', '.....#.....', '...#####...'],
+  ['.###...###.', '#####.#####', '###########', '###########', '###########', '.#########.', '..#######..', '...#####...', '....###....', '.....#.....', '...........'],
+  ['.....#.....', '....###....', '...#####...', '..#######..', '.#########.', '###########', '.#########.', '..#######..', '...#####...', '....###....', '.....#.....'],
+  ['....###....', '...#####...', '...#####...', '....###....', '.####.####.', '###########', '###########', '.####.####.', '.....#.....', '....###....', '...#####...'],
+].map((x) => pixels(x));
+const pixelArt = (rows, colors) => Object.entries(colors).map(([ch, c]) => `<path d="${pixels(rows, ch)}" fill="${c}"/>`).join('');
+const pixelCap = pixelArt(['..a.....b..', '.y.a...b.y.', '...aa.bb...', '..aaa.bbb..', '..aaaabbb..', '..yyyyyyy..', '..ooooooo..', '..okooko...', '..ooooooo..', '..orrrro...', '...oooo....'], { a: '#e8483f', b: '#3b7fe0', y: '#f5b82e', o: '#ffe2c2', k: '#2a2a3a', r: '#c4161c' });
+const pixelQueen = pixelArt(['...y.y.y...', '...yyyyy...', '..hhhhhhh..', '.hhooooohh.', '.hokoookoh.', '.hoooooooh.', '.hoporopoh.', '.hhooooohh.', '.hh.ooo.hh.', '..vvvvvvv..', '.vvvvyvvvv.'], { y: '#f5b82e', h: '#a34b1c', o: '#ffe2c2', k: '#2a2a3a', p: '#ff9d9d', r: '#c4161c', v: '#8a4fd0' });
+const pixelKing = pixelArt(['.y..y..y...', '.yy.yy.yy..', '.yyyyyyyy..', '.yryyryyr..', '.oooooooo..', '.okoooko...', '.oooooooo..', '.gggrrggg..', '.gggggggg..', '..gggggg...', '....gg.....'], { y: '#f5b82e', r: '#c4161c', o: '#ffe2c2', k: '#2a2a3a', g: '#8d95a5' });
+const jester = '<path d="M50 40C40 14 20 12 10 34c-4 8-4 18-2 26 6-14 14-18 22-14 2 6 4 10 6 14Z" fill="#d8343c"/><path d="M50 40c10-26 30-28 40-6 4 8 4 18 2 26-6-14-14-18-22-14-2 6-4 10-6 14Z" fill="#2f6fd6"/><path d="M34 58C34 36 42 18 50 6c8 12 16 30 16 52Z" fill="#7d45c8"/><circle cx="8" cy="63" r="6" fill="#f5c542"/><circle cx="92" cy="63" r="6" fill="#f5c542"/><circle cx="50" cy="7" r="6" fill="#f5c542"/><ellipse cx="50" cy="70" rx="20" ry="22" fill="#fff4e4"/><path d="M30 60c12-7 28-7 40 0l-2-9c-10-5-26-5-36 0Z" fill="#f5c542"/><path d="M39 66l4 4 4-4-4-5ZM53 66l4 4 4-4-4-5Z" fill="#1d1d33"/><circle cx="50" cy="75" r="3.500" fill="#d8343c"/><path d="M36 76c6 14 22 14 28 0-6 6-22 6-28 0Z" fill="#c4161c"/>';
+const owl = '<path d="M22 26c-3-8-3-14-1-20 8 6 14 8 20 8h18c6 0 12-2 20-8 2 6 2 12-1 20 6 8 8 18 8 30 0 24-14 38-36 38S14 80 14 56c0-12 2-22 8-30Z" fill="#8a6239"/><path d="M50 46c14 0 22 12 22 26s-8 20-22 20-22-6-22-20 8-26 22-26Z" fill="#e2c391"/><path d="m38 66 4 5 4-5M54 66l4 5 4-5M46 76l4 5 4-5" stroke="#8a6239" stroke-width="3" fill="none"/><circle cx="35" cy="36" r="15" fill="#fff6d8"/><circle cx="65" cy="36" r="15" fill="#fff6d8"/><circle cx="36" cy="37" r="8" fill="#1d1d33"/><circle cx="64" cy="37" r="8" fill="#1d1d33"/><circle cx="39" cy="34" r="2.600" fill="#fff"/><circle cx="67" cy="34" r="2.600" fill="#fff"/><path d="m44 44 6 12 6-12Z" fill="#f0a02c"/>';
+
+/** Verwirbelte Farbschlieren, einmal in grober Auflösung gerechnet. Ein Standbild spart Akku. */
+let swirlUrl = '';
+function swirl() {
+  if (swirlUrl) return swirlUrl;
+  const W = 100; const H = 216; const c = document.createElement('canvas'); c.width = W; c.height = H;
+  const x = c.getContext('2d'); const img = x.createImageData(W, H);
+  const pal = [[139, 32, 48], [27, 78, 122], [20, 28, 46]];
+  for (let j = 0; j < H; j++) {
+    for (let i = 0; i < W; i++) {
+      let u = (i - W / 2) / W; let v = (j - H / 2) / W; const d = Math.hypot(u, v);
+      const a = Math.atan2(v, u) + 3.4 * Math.exp(-d * 1.3); // zur Mitte hin stärker verdreht
+      u = Math.cos(a) * d * 5; v = Math.sin(a) * d * 5;
+      for (let k = 1; k < 5; k++) { u += Math.sin(v * 1.1 + k * 1.7) * 0.62; v += Math.cos(u * 1.2 - k * 0.9) * 0.62; }
+      const t = Math.sin(u + v * 0.6); const p = t > 0.28 ? pal[0] : t < -0.28 ? pal[1] : pal[2];
+      const light = 0.86 + 0.3 * Math.abs(t) - (j % 2) * 0.05;
+      img.data.set([p[0] * light, p[1] * light, p[2] * light, 255], (j * W + i) * 4);
+    }
+  }
+  x.putImageData(img, 0, 0); swirlUrl = `url("${c.toDataURL()}")`;
+  return swirlUrl;
+}
+
 const courts = (j, q, k) => (s, r) => (r === 11 ? j : r === 12 ? q : r === 13 ? k : suitSvg(s));
 
 // ink = Farben für Pik, Herz, Karo, Kreuz; art(s, r) = Inhalt der Kartenmitte (viewBox 0 0 100 100)
@@ -34,6 +76,7 @@ export const FACES = [
   { id: 'royal', name: 'Königshof', price: 80, bg: '#fff6de', line: '#c9972b', ink: ['#1b2447', '#a5121f', '#a5121f', '#1b2447'], art: courts(plume, tiara, crown) },
   { id: 'garden', name: 'Blumengarten', price: 120, bg: '#fffafa', line: '#e3b7c3', ink: ['#3d3696', '#b8143a', '#c9430f', '#1c6b30'], art: (s) => flowers[s] },
   { id: 'cats', name: 'Katzenbande', price: 160, bg: '#fffaf0', line: '#d9bd92', ink: ['#26304f', '#bf1d2c', '#bf1d2c', '#26304f'], art: courts(cat('#e9a04c', '#a75f1c', catTie), cat('#f4ece0', '#b7a68c', catBow), cat('#8f98a8', '#4d5564', catCrown)) },
+  { id: 'pixel', name: 'Pixelkarten', secret: 'Gewinne ganz allein: ohne Tipp und ohne Zurück.', bg: '#f7f1e3', line: '#8b8478', ink: ['#3a3f5c', '#e23c33', '#e8741e', '#2c7f86'], paths: PIXEL_SUITS, art: (s, r) => (r === 11 ? pixelCap : r === 12 ? pixelQueen : r === 13 ? pixelKing : `<path d="${PIXEL_SUITS[s]}" fill="currentColor"/>`) },
   { id: 'night', name: 'Mitternacht', price: 200, bg: '#17203a', line: '#d8b04a', ink: ['#f3ecd6', '#ff8a8a', '#ff8a8a', '#f3ecd6'], art: courts(plume, tiara, crown) },
 ];
 
@@ -50,6 +93,8 @@ export const BACKS = [
   { id: 'stars', name: 'Sternenhimmel', price: 80, svg: back('#141b45', '<circle cx="4" cy="6" r="1" fill="#fff"/><circle cx="15" cy="15" r=".7" fill="#ffe9a8"/><circle cx="20" cy="4" r=".5" fill="#fff"/>', 23, 21, `${frame('#e2bb55')}<path d="M62 50a26 26 0 1 0 8 40 21 21 0 1 1-8-40Z" fill="#f2cf6b"/><path d="m68 58 2.6 7.4 7.4 2.6-7.4 2.6L68 78l-2.6-7.4L58 68l7.4-2.6Z" fill="#fff"/>`) },
   { id: 'kitty', name: 'Katze', price: 100, svg: back('#3f7f73', '<path d="M8 11c3 0 4 4 0 4s-3-4 0-4Z" fill="#5fa397"/><circle cx="4.500" cy="9" r="1.200" fill="#5fa397"/><circle cx="8" cy="7.500" r="1.200" fill="#5fa397"/><circle cx="11.500" cy="9" r="1.200" fill="#5fa397"/>', 16, 18, `${frame('#f5dfae')}<g color="#c4161c">${at(50, 72, 0.6, cat('#e9a04c', '#a75f1c', catTie))}</g>`) },
   { id: 'gold', name: 'Schwarz-Gold', price: 150, svg: back('#12110f', `<path d="M0 20a10 10 0 0 1 20 0M3 20a7 7 0 0 1 14 0M6 20a4 4 0 0 1 8 0M10 10v10M0 10a10 10 0 0 0 10-10M20 10A10 10 0 0 1 10 0" stroke="${GOLD}" stroke-width=".9" fill="none"/>`, 20, 20, `${frame('#e2bb55')}<path d="M50 45 70 72 50 99 30 72Z" fill="#12110f" stroke="#e2bb55" stroke-width="2.500"/><g color="#e2bb55">${at(50, 72, 0.22, suitSvg(0))}</g>`) },
+  { id: 'joker', name: 'Joker', secret: 'Der Narr lacht, wenn du dreimal hintereinander gewinnst.', svg: back('#8f1f33', '<path d="M0 0h10v10H0ZM10 10h10v10H10Z" fill="#1c4f7c"/>', 20, 20, `<circle cx="50" cy="72" r="34" fill="#141c2e"/><circle cx="50" cy="72" r="34" fill="none" stroke="#f5c542" stroke-width="2.500"/>${at(50, 72, 0.56, jester)}`) },
+  { id: 'owl', name: 'Nachteule', secret: 'Sie erscheint nur, wenn du zwischen Mitternacht und fünf Uhr gewinnst.', svg: back('#1b2350', '<circle cx="5" cy="7" r=".9" fill="#ffe9a8"/><circle cx="17" cy="16" r=".7" fill="#fff"/>', 22, 21, `<circle cx="50" cy="52" r="30" fill="#f2dc97"/>${at(50, 76, 0.56, owl)}<path d="M5 107c30-6 60-4 90 2" stroke="#6b4423" stroke-width="5" fill="none"/>`) },
 ];
 
 const uri = (svg) => `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
@@ -66,9 +111,12 @@ export const BGS = [
   { id: 'sea', name: 'Am Meer', price: 90, css: scene('<defs><linearGradient id="g" x2="0" y2="1"><stop stop-color="#1c6fa3"/><stop offset=".6" stop-color="#3b9ab5"/><stop offset="1" stop-color="#2b8193"/></linearGradient></defs><rect width="400" height="800" fill="url(#g)"/><path d="M0 560c60-24 120 20 200 0s140-20 200 0v240H0Z" fill="#1d7690"/><path d="M0 625c70 22 130-20 200 0s130 22 200 0v175H0Z" fill="#155f78"/><path d="M0 705c80-26 150 14 220 0s120-18 180 0v95H0Z" fill="#d9b779"/><path d="M0 703c80-26 150 14 220 0s120-18 180 0" stroke="#eef9f7" stroke-width="6" fill="none"/>') },
   { id: 'blossom', name: 'Kirschblüten', price: 120, css: scene('<defs><linearGradient id="g" x2="0" y2="1"><stop stop-color="#6d3f66"/><stop offset="1" stop-color="#a8617d"/></linearGradient></defs><rect width="400" height="800" fill="url(#g)"/>' + sprinkle(34, 77, (x, y, a, b) => `<g transform="translate(${x.toFixed()} ${y.toFixed()}) rotate(${(a * 360).toFixed()}) scale(${(0.18 + b * 0.24).toFixed(2)}) translate(-50 -50)" opacity="${(0.35 + a * 0.35).toFixed(2)}">${petals(5, 15, 21, 24, '#ffc9da')}<circle cx="50" cy="50" r="8" fill="#ffe7a6"/></g>`)) },
   { id: 'night', name: 'Sternennacht', price: 150, css: scene('<defs><linearGradient id="g" x2="0" y2="1"><stop stop-color="#0a0f2c"/><stop offset="1" stop-color="#2c3a78"/></linearGradient></defs><rect width="400" height="800" fill="url(#g)"/>' + sprinkle(120, 5, (x, y, a, b) => `<circle cx="${x.toFixed()}" cy="${(y * 0.85).toFixed()}" r="${(0.6 + a * 1.6).toFixed(1)}" fill="${b > 0.7 ? '#ffe5a0' : '#fff'}" opacity="${(0.4 + b * 0.6).toFixed(2)}"/>`) + '<path d="M0 690 90 590l70 70 90-110 150 140v110H0Z" fill="#121a40"/><path d="M0 740c120-50 260-40 400 0v60H0Z" fill="#0b1130"/>') },
-  { id: 'luxury', name: 'Samt und Gold', price: 220, css: `radial-gradient(ellipse at 50% 45%, transparent 20%, rgba(0,0,0,.6)), url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80"><rect width="80" height="80" fill="#0e3b2a"/><path d="M40 0 80 40 40 80 0 40Z" fill="none" stroke="${GOLD}" stroke-width="1" opacity=".55"/><path d="M40 28c3 8 4 9 12 12-8 3-9 4-12 12-3-8-4-9-12-12 8-3 9-4 12-12Z" fill="${GOLD}" opacity=".6"/></svg>`)}") 50% 50%/80px 80px` },
+  { id: 'luxury', name: 'Samt und Gold', price: 220, css: `radial-gradient(ellipse at 50% 45%, transparent 20%, rgba(0,0,0,.6)), url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80"><rect width="80" height="80" fill="#0e3b2a"/><path d="M40 0 80 40 40 80 0 40Z" fill="none" stroke="${GOLD}" stroke-width="1" opacity=".55"/><path d="M40 28c3 8 4 9 12 12-8 3-9 4-12 12-3-8-4-9-12-12 8-3 9-4 12-12Z" fill="${GOLD}" opacity=".6"/></svg>`)}")` },
+  { id: 'swirl', name: 'Farbstrudel', secret: 'Die Uhr mag es, wenn man sie siebenmal schnell antippt.', pixelated: true, get css() { return swirl(); } },
 ];
 
 export const CATALOG = { bg: BGS, face: FACES, back: BACKS };
 export const find = (kind, id) => CATALOG[kind].find((x) => x.id === id) || CATALOG[kind][0];
-export const suitIcon = (s) => `<svg viewBox="0 0 100 100" aria-hidden="true">${suitSvg(s)}</svg>`;
+export const suitPaths = (face) => face.paths || SUIT_PATH;
+export const suitIcon = (s, face) => `<svg viewBox="0 0 100 100" aria-hidden="true"><path d="${suitPaths(face)[s]}" fill="currentColor"/></svg>`;
+export const SECRETS = Object.entries(CATALOG).flatMap(([kind, list]) => list.filter((x) => x.secret).map((x) => ({ kind, id: x.id, name: x.name, secret: x.secret })));
